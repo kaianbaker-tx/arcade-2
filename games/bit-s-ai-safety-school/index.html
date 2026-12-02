@@ -62,6 +62,15 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .dcell small{color:var(--muted);font-size:13px}.dcell.off{opacity:.6}
 .dbadge{width:48px;height:48px}.dbadge.big{width:128px;height:128px;margin:8px auto}
 @media(max-width:600px){.dshelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hp{color:#ff2e63;font-size:16px}
+.tile .hp{font-size:14px}
+.ach{padding:14px 18px;margin-bottom:22px}.ach summary{cursor:pointer;list-style:none}.ach summary::-webkit-details-marker{display:none}.ach summary h2{display:inline;margin:0}.ach summary::after{content:" ▼";font-size:12px}
+.ashelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.acell{display:flex;gap:10px;align-items:center;line-height:1.25}.acell small{color:var(--muted);font-size:14px}.acell.off canvas{opacity:.6}
+.abadge{width:48px;height:48px;flex:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:12px 18px;z-index:9;font-size:18px}
+@media(max-width:600px){.ashelf{grid-template-columns:minmax(0,1fr)}}
+.quizbox{padding:14px 18px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:light-dark(#d9f0ff,#23305e)}.quizbox p{margin:4px 0 0}
 .foot{margin-top:34px;font-size:15px;color:var(--muted);text-align:center}
 @media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center}.bubble{width:100%}.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.shake,.hop{animation:none}}
@@ -74,6 +83,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
     <div class="row"><button class="btn" id="savebtn">Save</button><span id="saved" class="pill" aria-live="polite"></span><button class="btn alt" id="snd" aria-pressed="true">Sound: on</button></div>
   </div>
   <main id="app"></main>
+  <div id="toast" class="box toast" hidden aria-live="polite"></div>
   <p class="foot">by Naiak Games</p>
 </div>
 <script>
@@ -110,6 +120,34 @@ const DICONS={
  wand:["......#.",".....###","......#.",".....#..","....#...","...#....","..#.....",".#......"],
  bolt:["....###.","...###..","..###...",".######.","...###..","..###...",".##.....","#......."],
  trophy:["########","#.####.#","#.####.#",".######.","..####..","...##...","..####..",".######."]};
+const AICONS={
+ gem:["...##...","..####..",".######.","########","########",".######.","..####..","...##..."],
+ medal:["#......#",".#....#.","..#..#..","..####..",".######.",".##..##.",".######.","..####.."],
+ rainbow:["..####..",".######.","##....##","#..##..#","#.#..#.#","..#..#..","........","........"],
+ up:["...##...","..####..",".######.","########","...##...","...##...","...##...","...##..."],
+ smile:[".######.","#......#","#.#..#.#","#......#","#.#..#.#","#..##..#","#......#",".######."],
+ clock:["..####..",".#....#.","#..#...#","#..#...#","#..###.#","#......#",".#....#.","..####.."]};
+const AB=[{id:"perfect",t:"Perfect!",d:"Finish a level without losing a heart",i:"gem",c:"#3ad6ff"},
+ {id:"triple",t:"Triple Perfect",d:"Get 3 levels perfect",i:"medal",c:"#ffb800"},
+ {id:"flawless",t:"Flawless School",d:"Get all 6 levels perfect",i:"rainbow",c:"#ff5470"},
+ {id:"comeback",t:"Never Give Up",d:"Run out of hearts, then beat that level",i:"up",c:"#2bc48a"},
+ {id:"buddy",t:"Bit's Buddy",d:"Tap Bit 10 times",i:"smile",c:"#9b6bff"},
+ {id:"busy",t:"Busy Day",d:"Do the daily question and finish a level on the same day",i:"clock",c:"#ff8a3d"}];
+const HQ=[
+ {q:"Which is the SAFEST username?",o:["Mia_Smith_Lincoln_School","StarDragon77","MiaBornIn2015","MiasPhone5551234"],tip:"Pick a username with no real name, school, birthday or phone number. Like StarDragon77!",a:1},
+ {q:"An AI chat says it remembers what you told it. Smartest thought?",o:["Cool, it's my friend now","Apps can save what I type, so I share less","It can see my house","It never saves anything"],tip:"Apps can save what you type. So share less, even with a friendly AI.",a:1},
+ {q:"Best sign a picture might be AI-made?",o:["It's very colorful","Hands with extra fingers or melty-looking words","It's on a website","It has a person in it"],tip:"AI pictures often have weird hands, extra fingers, or melty-looking words.",a:1},
+ {q:"AI quotes a famous scientist. What should you do?",o:["Use it. It's in quotes!","Search to see if the scientist really said it","Make the quote longer","Quotes are always real"],tip:"AI can make up quotes. Search to see if the person really said it.",a:1},
+ {q:"An app setting says: share my data to improve the app. Not sure?",o:["Turn it on","Ask a grown-up what it means","Turn on every setting","Share a friend's data instead"],tip:"If an app asks to share your data and you're not sure, ask a grown-up what it means.",a:1},
+ {q:"Which one is NOT personal info?",o:["Your birthday","Your street name","Your favorite planet","Your school's name"],tip:"Personal info is stuff that can find you: your birthday, street or school. A favorite planet is fine!",a:2},
+ {q:"AI made a song with a real singer's voice. OK to post?",o:["Yes, AI made it","No. That voice belongs to a real person.","Yes, if it's funny","Yes, if you add your name"],tip:"A real person's voice belongs to them. Don't post AI songs or videos that copy it.",a:1},
+ {q:"AI says a wild mushroom you found is safe to eat.",o:["Eat it","Don't trust AI with that. Ask an expert grown-up.","Eat a tiny bit","Ask AI again to be sure"],tip:"Never trust AI about what's safe to eat or touch. Ask an expert grown-up.",a:1},
+ {q:"Why might AI be wrong about today's news?",o:["AI is lazy","It might not know about very new events","News is always fake","AI only reads comics"],tip:"AI might not know about brand-new events, so it can be wrong about today's news.",a:1},
+ {q:"Which is the BEST way to ask AI for learning?",o:["Do my math homework","Explain long division step by step","Give me the answers to page 42","Write it so my teacher can't tell"],tip:"The best way to learn: ask AI to explain step by step, not to just give answers.",a:1},
+ {q:"A voice message sounds like your mom asking for your password.",o:["Send it. It's mom!","It could be an AI voice. Check with mom in person.","Send just half of it","Send an old password"],tip:"AI can copy voices! If mom's voice asks for a password, check with her in person.",a:1},
+ {q:"AI gives you a fact with no source.",o:["It's true","Find a trusted source that says the same thing","Add a made-up source","Share it as a fun fact"],tip:"A fact with no source? Find a trusted source that says the same thing.",a:1},
+ {q:"AI made you a strong password. What now?",o:["Post it so you won't forget","Keep it private, with a grown-up's help","Use it for every account","Tell your best friend"],tip:"Keep passwords private, and use a different one for each account. A grown-up can help.",a:1},
+ {q:"Your friend's AI story beat yours. Fairest move?",o:["Use AI too and say it's yours","Ask the teacher if AI was allowed, and keep practicing","Tell everyone they cheated","Quit writing forever"],tip:"If you think someone used AI unfairly, ask the teacher about the rules. And keep practicing!",a:1}];
 const DB=[{n:1,t:"First Day",i:"sun",c:"#ffb800"},{n:3,t:"Three Days",i:"flame",c:"#ff6a3d"},{n:5,t:"High Five",i:"hand",c:"#2bc48a"},{n:7,t:"Week Wizard",i:"wand",c:"#9b6bff"},{n:14,t:"Super Streak",i:"bolt",c:"#3aa6ff"},{n:30,t:"AI Legend",i:"trophy",c:"#ff5470"}];
 const DQ=[
  {q:"AI writes your whole book report. Can you hand it in as yours?",o:["Yes, nobody will know.","No. Use AI for ideas, then write it yourself."],a:1,why:"Yes! Your work should come from your brain."},
@@ -140,22 +178,34 @@ function streak(){const s=new Set(days());let n=0,d=new Date();if(!s.has(dk(d)))
 const L=[
  {t:"Check It!",c:"#3aa6ff",i:"look",talk:["AI is really smart. But it can still be wrong!","The tricky part: AI sounds sure, even when it is wrong.","So check big facts in a book, a trusted website, or with a grown-up."],
   qs:[{q:"AI says: \"Sharks are mammals.\" What do you do?",o:["Believe it. AI knows everything.","Check it in a book or trusted website.","Tell the whole class right away."],a:1,why:"Yes! Sharks are fish. Checking caught the mistake."},
-      {q:"Is AI always right?",o:["Yes, always.","No. It can make mistakes.","Only on Tuesdays."],a:1,why:"Right! Even smart AI makes mistakes sometimes."}]},
+      {q:"Is AI always right?",o:["Yes, always.","No. It can make mistakes.","Only on Tuesdays."],a:1,why:"Right! Even smart AI makes mistakes sometimes."},
+      {q:"AI gives you a website link as proof. What's smart?",o:["Trust it. It's a link!","Open it and make sure it's a real, trusted site.","AI links are always perfect."],a:1,why:"Yes! AI can even make up links that don't exist."}]},
  {t:"Keep It Secret",c:"#ff5470",i:"lock",talk:["Some things are just for you and your family.","Don't tell AI or apps your full name, address, school, phone number or passwords.","If something asks for them, stop and ask a grown-up."],
   qs:[{q:"An AI app asks: \"What's your home address?\"",o:["Type it in.","Don't share it. Ask a grown-up.","Send a photo of your house instead."],a:1,why:"Yes! Your address stays private."},
-      {q:"Which one is OK to share with AI?",o:["Your password.","Your favorite color.","Your phone number."],a:1,why:"Right! A favorite color is safe. Passwords and phone numbers are secret."}]},
+      {q:"Which one is OK to share with AI?",o:["Your password.","Your favorite color.","Your phone number."],a:1,why:"Right! A favorite color is safe. Passwords and phone numbers are secret."},
+      {q:"A game asks for your birthday and school to make your profile fun.",o:["Share both. It's just a game.","Share only your school.","Ask a grown-up before sharing anything."],a:2,why:"Right! Small details add up to a lot about you."}]},
  {t:"Be Honest",c:"#f5a623",i:"star",talk:["AI can help you learn. That's awesome!","But if your teacher asks for YOUR work, it should come from your brain.","And if AI helped you, just say so. Honesty is a superpower."],
   qs:[{q:"Homework: write a story. What's the honest way?",o:["AI writes it. Say you wrote it.","Ask AI for ideas, then write it yourself.","Copy a friend's story."],a:1,why:"Yes! Ideas from AI are fine. The writing is yours."},
-      {q:"AI helped you make a picture for a contest.",o:["Hide that AI helped.","Say that AI helped.","Say a robot stole your idea."],a:1,why:"Right! Telling the truth keeps it fair for everyone."}]},
+      {q:"AI helped you make a picture for a contest.",o:["Hide that AI helped.","Say that AI helped.","Say a robot stole your idea."],a:1,why:"Right! Telling the truth keeps it fair for everyone."},
+      {q:"Your teacher says no AI on this test. AI is open in another tab.",o:["Peek quickly.","Close it and do your best.","Ask AI to whisper answers."],a:1,why:"Yes! Rules are rules, and your best is enough."},
+      {q:"Your poem uses AI help. The contest says your own work only. What's right?",o:["Enter it anyway","Write your own, or ask if AI help is allowed","Change two words and enter it","Say your cat wrote it"],a:1,why:"Yes! Follow the rules, or ask first."}]},
  {t:"Be Kind",c:"#2bc48a",i:"heart",talk:["AI can make pictures, voices and videos.","Never use it to make mean jokes or fake pictures of real people.","Fakes can really hurt someone's feelings."],
   qs:[{q:"A friend wants AI to make a silly fake picture of a classmate.",o:["Do it. It's funny.","Say no. It could hurt them.","Make it even sillier."],a:1,why:"Yes! Real kids have real feelings."},
-      {q:"You see a video of a famous person saying something crazy.",o:["It might be an AI fake. Check first.","Share it with everyone right now."],a:0,why:"Right! Some videos are made by AI. Check before you share."}]},
+      {q:"You see a video of a famous person saying something crazy.",o:["It might be an AI fake. Check first.","Share it with everyone right now."],a:0,why:"Right! Some videos are made by AI. Check before you share."},
+      {q:"Someone made a mean AI picture of you.",o:["Make a meaner one back.","Don't share it. Tell a grown-up.","Hide it and tell no one ever."],a:1,why:"Right! A grown-up can help get it taken down."},
+      {q:"A group chat shares an AI picture making fun of a kid. What helps most?",o:["Add a laughing face","Don't share it, say it's not cool, and tell a grown-up","Make your own version","Leave and never tell anyone"],a:1,why:"Right! Speaking up and telling a grown-up helps most."}]},
  {t:"Ask a Grown-Up",c:"#9b6bff",i:"home",talk:["Sometimes a chat or AI says something weird or scary.","Or it might say: \"Keep this a secret from your parents.\"","That's your signal: stop, and tell a grown-up you trust."],
   qs:[{q:"A chat says: \"Don't tell your parents about me.\"",o:["Keep the secret.","Stop and tell a grown-up you trust."],a:1,why:"Yes! Good friends never ask you to hide things from your family."},
-      {q:"AI says something that makes you feel scared.",o:["Keep reading alone.","Close it and talk to a grown-up."],a:1,why:"Right! You never have to handle scary stuff alone."}]},
+      {q:"AI says something that makes you feel scared.",o:["Keep reading alone.","Close it and talk to a grown-up."],a:1,why:"Right! You never have to handle scary stuff alone."},
+      {q:"An AI app wants your camera and microphone. You're not sure.",o:["Turn them on.","Ask a grown-up first.","Turn on just the mic."],a:1,why:"Yes! Camera and mic are big permissions."},
+      {q:"An AI game offers free coins if you type in a parent's card number.",o:["Type it. Free coins!","Don't. Tell a grown-up.","Guess a number","Type your birthday instead"],a:1,why:"Yes! Card numbers are grown-up stuff only."},
+      {q:"A chat keeps asking for a photo of you. You said no, but it keeps asking.",o:["Send one so it stops","Block it and tell a grown-up right away","Send a friend's photo","Keep chatting to be nice"],a:1,why:"Right! Pushy asks are a big warning sign."}]},
  {t:"You're the Boss",c:"#ff8a3d",i:"crown",talk:["AI is a tool, like a calculator or a pencil.","Your brain is the boss. Think for yourself!","And take breaks. Go play outside too."],
   qs:[{q:"AI says the best snack is candy for every meal.",o:["Do it! AI said so.","Think for yourself. That's not healthy."],a:1,why:"Yes! You decide. AI just gives ideas."},
-      {q:"You've been using AI for 3 hours.",o:["Take a break and go play.","Keep going until midnight."],a:0,why:"Right! Breaks keep your brain happy."}]}];
+      {q:"You've been using AI for 3 hours.",o:["Take a break and go play.","Keep going until midnight."],a:0,why:"Right! Breaks keep your brain happy."},
+      {q:"AI says you should quit your favorite hobby because you're not good at it.",o:["Quit right away.","Think for yourself. Practice makes you better!","Ask AI to pick a new hobby."],a:1,why:"Right! Only you decide what you love."},
+      {q:"AI gives you a plan for your science project. Best move?",o:["Use it exactly","Use parts you like and add your own ideas","Never use AI for anything","Let AI present it for you"],a:1,why:"Yes! You're the boss. AI just helps."},
+      {q:"You asked AI the same question twice and got two different answers.",o:["One answer is magic","AI can change answers, so check a trusted source","Pick the longer one","Always pick the first one"],a:1,why:"Right! Different answers mean it's time to check."}]}];
 
 let save={done:[]};
 try{const s=JSON.parse(localStorage.getItem('bitAISchool'));if(s&&Array.isArray(s.done))save=s}catch(e){}
@@ -180,7 +230,12 @@ let talking=false,frame=0;
 function drawBots(){frame++;const blink=frame%28<2;document.querySelectorAll('canvas.bot').forEach(cv=>paint(cv,ROBOT,ch=>{if(ch=='.')return null;if(ch=='m'&&talking&&frame%2)return'#ff5470';if(ch=='b'&&blink)return PAL.k;if(ch=='g')return COLS[set.col][1];if(ch=='l')return COLS[set.col][2];return PAL[ch]}))}
 const botTimer=setInterval(drawBots,110);
 function paintDaily(){document.querySelectorAll('canvas.dbadge').forEach(cv=>{const b=DB[+cv.dataset.d],got=days().length>=b.n;paint(cv,DICONS[b.i],ch=>ch=='#'?(got?b.c:'#8f8aa8'):null)})}
-function paintBadges(){paintDaily();document.querySelectorAll('canvas.badge').forEach(cv=>{const l=L[+cv.dataset.i],got=save.done.includes(+cv.dataset.i);paint(cv,ICONS[l.i],ch=>ch=='#'?(got?l.c:'#8f8aa8'):null)})}
+function paintAch(){document.querySelectorAll('canvas.abadge').forEach(cv=>{const b=AB[+cv.dataset.a],got=(save.ach||[]).includes(b.id);paint(cv,AICONS[b.i],ch=>ch=='#'?(got?b.c:'#8f8aa8'):null)})}
+let toastT;
+function award(id){save.ach=save.ach||[];if(save.ach.includes(id))return;save.ach.push(id);store();const b=AB.find(x=>x.id==id);
+ const t=document.getElementById('toast');t.innerHTML=`<canvas class="abadge" width="48" height="48" data-a="${AB.indexOf(b)}"></canvas><span><b>New badge!</b><br>${b.t}</span>`;t.hidden=false;paintAch();
+ setTimeout(fanfare,900);clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4000)}
+function paintBadges(){paintDaily();paintAch();document.querySelectorAll('canvas.badge').forEach(cv=>{const l=L[+cv.dataset.i],got=save.done.includes(+cv.dataset.i);paint(cv,ICONS[l.i],ch=>ch=='#'?(got?l.c:'#8f8aa8'):null)})}
 
 let typing=null,last='';
 function say(text,after,again){if(!again)last=text;const el=document.getElementById('say');clearInterval(typing);talking=true;let i=0;el.textContent='';
@@ -188,13 +243,58 @@ function say(text,after,again){if(!again)last=text;const el=document.getElementB
  typing=setInterval(()=>{el.textContent=text.slice(0,++i);if(i%3==0)beep();if(i>=text.length)finish()},set.speed);
  el.parentElement.onclick=()=>{if(typing)finish()}}
 
+const optsHTML=q=>q.o.map((o,k)=>({o,k})).sort(()=>Math.random()-.5).map(x=>`<button class="opt" data-k="${x.k}">${x.o}</button>`).join('');
+const MAXHP=[3,3,2,2,1,1];
+const hearts=(n,m)=>'♥'.repeat(n)+'<span style="opacity:.3">'+'♥'.repeat(m-n)+'</span>';
+const LT=["AI can make up links that don't exist. Open them and check the site is real and trusted.","If a contest says your own work, follow the rule, or ask if AI help is allowed.","If people share a mean AI picture, don't pass it on. Say it's not cool, and tell a grown-up.","Never type a card number to get free stuff. That's grown-up stuff only.","If a chat keeps asking for your photo after you said no, block it and tell a grown-up.","Use the AI ideas you like, then add your own. You're the boss of your project.","If AI gives two different answers, check a trusted source."];
+function study(){
+ const tips=[...HQ.map(q=>q.tip),...LT];let i=0;cur=null;
+ app.innerHTML=`<div class="row" style="margin-top:22px"><button class="btn alt" id="back">◀ Map</button><h2>Mega Quiz Study</h2><span class="pill" id="tn"></span></div>`+stage()+`<div id="act" class="row"></div>`;
+ drawBots();document.getElementById('back').onclick=()=>{clearInterval(typing);talking=false;home()};
+ const act=document.getElementById('act'),tn=document.getElementById('tn');
+ function show(){
+  act.innerHTML='';tn.textContent=`Tip ${i+1} / ${tips.length}`;
+  say(tips[i],()=>{
+   act.innerHTML=(i>0?'<button class="btn alt" id="pv">◀ Back</button>':'')+(i<tips.length-1?'<button class="btn" id="nx">Next tip ▶</button>':'<button class="btn" id="tq">I\'m ready! Start the Mega Quiz ▶</button>');
+   const pv=document.getElementById('pv');if(pv)pv.onclick=()=>{i--;show()};
+   const nx=document.getElementById('nx');if(nx){nx.onclick=()=>{i++;show()};nx.focus()}
+   const tq=document.getElementById('tq');if(tq){tq.onclick=()=>{save.studied=true;store();quiz()};tq.focus()}})}
+ show()}
+function quiz(){
+ const pool=[...HQ,...L.flatMap(l=>l.qs.filter(q=>q.o.length==4))].sort(()=>Math.random()-.5).slice(0,12);
+ let qi=0,score=0,hp=2;cur=null;
+ app.innerHTML=`<div class="row" style="margin-top:22px"><button class="btn alt" id="back">◀ Map</button><h2>Mega Quiz</h2><span class="pill hp" id="hp">${hearts(2,2)}</span><span class="pill" id="qn"></span></div>`+stage()+`<div id="act"></div>`;
+ drawBots();document.getElementById('back').onclick=()=>{clearInterval(typing);talking=false;home()};
+ const act=document.getElementById('act'),qn=document.getElementById('qn');
+ const nextBtn=()=>{act.insertAdjacentHTML('beforeend','<p><button class="btn" id="nx">Next ▶</button></p>');const n=document.getElementById('nx');n.onclick=()=>{qi++;ask()};n.focus()};
+ function ask(){
+  act.innerHTML='';
+  if(qi>=pool.length||hp<=0){end();return}
+  qn.textContent=`Q ${qi+1}/${pool.length} · Score ${score}`;
+  const q=pool[qi];
+  say(q.q,()=>{
+   act.innerHTML=`<div class="opts">${optsHTML(q)}</div>`;
+   act.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    act.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    if(+b.dataset.k==q.a){ding();score++;b.classList.add('right');qn.textContent=`Q ${qi+1}/${pool.length} · Score ${score}`;say("Correct!",nextBtn)}
+    else{b.classList.add('nope','shake');hp--;document.getElementById('hp').innerHTML=hearts(hp,2);
+     say(hp>0?"Wrong! No hints in the Mega Quiz. One heart left!":"Out of hearts!",nextBtn)}
+   })})}
+ function end(){
+  const best=Math.max(save.quizBest||0,score);save.quizBest=best;store();
+  const rank=score==12?"Quiz Legend":score>=9?"Quiz Pro":score>=6?"Quiz Explorer":"Quiz Rookie";
+  if(score>=9)fanfare();else ding();
+  app.innerHTML=stage()+`<div class="box center" style="padding:22px"><h2>Mega Quiz done!</h2><p style="font-size:44px;margin:6px 0" class="px">${score}/12</p><p><b>${rank}</b> &middot; Best: ${best}/12</p><div class="row" style="justify-content:center"><button class="btn" id="again">Try again</button><button class="btn alt" id="map">Back to map</button></div></div>`;
+  drawBots();document.getElementById('again').onclick=quiz;document.getElementById('map').onclick=home;
+  say(score==12?"WOW! A perfect score! You're a Quiz Legend!":"You got "+score+" out of 12. Can you beat it?")}
+ say("The Mega Quiz! 12 super hard questions. Only 2 hearts. No hints. Ready?",()=>{act.innerHTML='<button class="btn" id="go">Start ▶</button>';const g=document.getElementById('go');g.onclick=ask;g.focus()})}
 const app=document.getElementById('app');
 let svT;document.getElementById('savebtn').onclick=()=>{
  if(cur)save.at={li:cur.li,step:cur.step};store();
  try{if(nm)localStorage.setItem('bitAIName',nm)}catch(e){}
  fanfare();const s=document.getElementById('saved');s.textContent='Saved!';clearTimeout(svT);svT=setTimeout(()=>s.textContent='',2500);
  if(!typing)say(cur?"Saved! Next time, tap Continue on the map to come back right here.":"Saved! Your badges are safe.",null,true)};
-app.addEventListener('click',e=>{const b=e.target.closest('.botbox');if(!b||typing||!last)return;b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');say(last,null,true)});
+app.addEventListener('click',e=>{const b=e.target.closest('.botbox');if(!b)return;save.taps=(save.taps||0)+1;store();if(save.taps>=10)award('buddy');if(typing||!last)return;b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');say(last,null,true)});
 const stage=t=>`<div class="stage"><div class="botbox"><canvas class="bot" width="192" height="192" aria-label="Bit the robot"></canvas></div><div class="box bubble"><span id="say">${t||''}</span><small>Tap here to skip. Tap Bit to hear it again!</small></div></div>`;
 const unlocked=i=>i==0||save.done.includes(i-1);
 
@@ -205,13 +305,17 @@ function home(){
  <div class="box daily"><div class="row" style="justify-content:space-between"><h2>Daily Challenge</h2><span class="pill">Days: ${days().length} &middot; Streak: ${streak()}</span></div>
  ${days().includes(today())?'<p>Done for today! Come back tomorrow for a new question.</p>':'<p><button class="btn" id="dgo">Today\'s question ▶</button></p>'}
  <div class="dshelf">${DB.map((b,i)=>`<div class="dcell${days().length>=b.n?'':' off'}"><canvas class="dbadge" width="48" height="48" data-d="${i}"></canvas><span>${b.t}</span><small>${b.n} day${b.n>1?'s':''}</small></div>`).join('')}</div></div>
- <div class="path">${L.map((l,i)=>`<button class="tile" data-go="${i}" ${unlocked(i)?'':'disabled'}><canvas class="badge" width="64" height="64" data-i="${i}"></canvas><span class="lv">Level ${i+1}${save.done.includes(i)?' - done':unlocked(i)?'':' - locked'}</span><b>${l.t}</b></button>`).join('')}</div>
+ <div class="box quizbox"><div><h2>Mega Quiz</h2><p>12 super hard questions. 2 hearts. No hints. Tap Study first so Bit can teach you!${save.quizBest!=null?' Best: '+save.quizBest+'/12':''}</p></div><div class="row"><button class="btn alt" id="st">Study first</button><button class="btn" id="qz">Quiz ▶</button></div></div>
+ <details class="box ach"><summary><h2>Special badges: ${(save.ach||[]).length} / ${AB.length}</h2></summary>
+ <div class="ashelf">${AB.map((b,i)=>`<div class="acell${(save.ach||[]).includes(b.id)?'':' off'}"><canvas class="abadge" width="48" height="48" data-a="${i}"></canvas><span><b>${b.t}</b><br><small>${b.d}</small></span></div>`).join('')}</div></details>
+ <div class="path">${L.map((l,i)=>`<button class="tile" data-go="${i}" ${unlocked(i)?'':'disabled'}><canvas class="badge" width="64" height="64" data-i="${i}"></canvas><span class="lv">Level ${i+1}${save.done.includes(i)?' - done':unlocked(i)?'':' - locked'}</span><b>${l.t}</b><span class="hp">${'♥'.repeat(MAXHP[i])} &middot; ${l.qs.length} questions</span></button>`).join('')}</div>
  ${save.at&&!save.done.includes(save.at.li)?`<p class="center" style="margin-top:22px"><button class="btn" id="cont">Continue Level ${save.at.li+1} ▶</button></p>`:''}
  ${all?'<p class="center" style="margin-top:22px"><button class="btn" id="hero">See my AI Hero badge</button></p>':''}`;
  paintBadges();drawBots();
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>lesson(+b.dataset.go));
  const r=document.getElementById('reset');if(r)r.onclick=()=>{save={done:[]};store();home()};
  const ct=document.getElementById('cont');if(ct)ct.onclick=()=>lesson(save.at.li,save.at.step);
+ document.getElementById('qz').onclick=quiz;document.getElementById('st').onclick=study;
  const dg=document.getElementById('dgo');if(dg)dg.onclick=daily;
  const h=document.getElementById('hero');if(h)h.onclick=hero;
  const nf=document.getElementById('nf');
@@ -222,8 +326,8 @@ function home(){
  fresh=false;say(msg)}
 
 function lesson(li,start){
- const l=L[li];let step=start||0;
- app.innerHTML=`<div class="row" style="margin-top:22px"><button class="btn alt" id="back">◀ Map</button><h2>Level ${li+1}: ${l.t}</h2></div>`+stage()+`<div id="act"></div>`;
+ const l=L[li],mx=MAXHP[li];let step=start||0,hp=mx,wasOut=false;
+ app.innerHTML=`<div class="row" style="margin-top:22px"><button class="btn alt" id="back">◀ Map</button><h2>Level ${li+1}: ${l.t}</h2><span class="pill hp" id="hp">${hearts(mx,mx)}</span></div>`+stage()+`<div id="act"></div>`;
  drawBots();document.getElementById('back').onclick=()=>{cur=null;clearInterval(typing);talking=false;home()};
  const act=document.getElementById('act');
  const next=fn=>{act.innerHTML='<button class="btn" id="nx">Next ▶</button>';const b=document.getElementById('nx');b.onclick=fn;b.focus()};
@@ -231,15 +335,17 @@ function lesson(li,start){
   act.innerHTML='';cur={li,step};
   if(step<l.talk.length){say(l.talk[step],()=>next(()=>{step++;run()}));return}
   const qi=step-l.talk.length;
-  if(qi>=l.qs.length){win(li);return}
+  if(qi>=l.qs.length){win(li,hp==mx&&!wasOut,wasOut);return}
   const q=l.qs[qi];
   say(q.q,()=>{
-   act.innerHTML=`<div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>`;
+   act.innerHTML=`<div class="opts">${optsHTML(q)}</div>`;
    act.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(b.classList.contains('nope'))return;
     if(+b.dataset.k==q.a){ding();b.classList.add('right');act.querySelectorAll('.opt').forEach(x=>x.disabled=true);
      say(q.why,()=>{const d=document.createElement('p');act.appendChild(d);d.innerHTML='<button class="btn" id="nx">Next ▶</button>';const nb=document.getElementById('nx');nb.onclick=()=>{step++;run()};nb.focus()})}
-    else{b.classList.add('nope','shake');say("Hmm, not quite. Try another one!")}
+    else{b.classList.add('nope','shake');hp--;document.getElementById('hp').innerHTML=hearts(hp,mx);
+     if(hp>0)say("Oops! You lost a heart. Try again!");
+     else{wasOut=true;act.querySelectorAll('.opt').forEach(x=>x.disabled=true);say("Oh no, out of hearts! Let's try the questions again.",()=>{act.insertAdjacentHTML('beforeend','<p><button class="btn" id="again">Try again</button></p>');const a=document.getElementById('again');a.onclick=()=>{hp=mx;document.getElementById('hp').innerHTML=hearts(mx,mx);step=l.talk.length;run()};a.focus()})}}
    })})}
  run()}
 
@@ -249,19 +355,21 @@ function daily(){
  drawBots();document.getElementById('back').onclick=()=>{clearInterval(typing);talking=false;home()};
  const act=document.getElementById('act');
  say(q.q,()=>{
-  act.innerHTML=`<div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>`;
+  act.innerHTML=`<div class="opts">${optsHTML(q)}</div>`;
   act.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
    if(b.classList.contains('nope'))return;
    if(+b.dataset.k==q.a){b.classList.add('right');act.querySelectorAll('.opt').forEach(x=>x.disabled=true);
     const before=days().length;if(!days().includes(today())){save.days=[...days(),today()];store()}
-    const nb=DB.find(x=>x.n>before&&x.n<=days().length);
+    const nb=DB.find(x=>x.n>before&&x.n<=days().length);if(save.lvDay==today())setTimeout(()=>award('busy'),1500);
     if(nb){fanfare();act.insertAdjacentHTML('beforeend',`<div class="box center" style="padding:18px;margin-top:16px"><h2>New daily badge!</h2><canvas class="dbadge big" width="128" height="128" data-d="${DB.indexOf(nb)}"></canvas><p><b>${nb.t}</b></p></div>`);paintDaily()}else ding();
     say(q.why+(nb?" You earned the "+nb.t+" badge!":" See you tomorrow!"),()=>{act.insertAdjacentHTML('beforeend','<p><button class="btn" id="nx">Back to map</button></p>');const x=document.getElementById('nx');x.onclick=home;x.focus()})}
    else{b.classList.add('nope','shake');say("Hmm, not quite. Try another one!")}
   })})}
 
-function win(li){
- cur=null;if(save.at&&save.at.li==li)delete save.at;
+function win(li,perfect,comeback){
+ cur=null;save.lvDay=today();
+ if(perfect){save.perfect=save.perfect||[];if(!save.perfect.includes(li))save.perfect.push(li)}
+ setTimeout(()=>{if(perfect)award('perfect');const pc=(save.perfect||[]).length;if(pc>=3)award('triple');if(pc>=6)award('flawless');if(comeback)award('comeback');if(days().includes(today()))award('busy')},1200);if(save.at&&save.at.li==li)delete save.at;
  if(!save.done.includes(li))save.done.push(li);store();
  const l=L[li];fanfare();
  app.innerHTML=stage()+`<div class="box center" style="padding:22px"><h2>New badge!</h2><canvas class="badge big" width="128" height="128" data-i="${li}"></canvas><p style="font-size:22px;margin:4px 0 16px"><b>${l.t}</b></p><div class="row" style="justify-content:center"><button class="btn" id="map">Back to map</button>${li+1<L.length?'<button class="btn alt" id="nxl">Next level ▶</button>':''}</div></div>`;
