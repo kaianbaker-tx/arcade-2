@@ -1,15 +1,6 @@
 {
   "games": [
     {
-      "name": "Bit's AI Safety School",
-      "slug": "bit-s-ai-safety-school",
-      "artifact": "https://claude.ai/artifact/PZuwfzP4z6p6FG8wkw4bjZ",
-      "added": "2026-11-19",
-      "updated": "2026-12-01",
-      "blurb": "Help Bit the robot learn six rules for using AI safely!",
-      "thumb": "games/bit-s-ai-safety-school/thumb.jpg"
-    },
-    {
       "name": "Dungeon Party",
       "slug": "dungeon-party",
       "artifact": "https://claude.ai/artifact/DZY4FHUvpauZrBz6DYT3UJ",
@@ -707,6 +698,11 @@
       "artifact": "https://claude.ai/artifact/PT685HVcg1hvhUCTXLUeD5",
       "name": "Café Crew Names",
       "why": "not a game (a Cinnamoroll name-sayer page)"
+    },
+    {
+      "artifact": "https://claude.ai/artifact/PZuwfzP4z6p6FG8wkw4bjZ",
+      "name": "Bit's AI Safety School",
+      "why": "not a game (Kaian wants it kept separate from the arcades)"
     }
   ]
 }
