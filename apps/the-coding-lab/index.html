@@ -1,0 +1,603 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Coding Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: workbench — editor left, live screen right, helper buddy + challenges below; stacks on phones */
+:root{
+  --bg:#eef3f7; --panel:#ffffff; --ink:#14212b; --muted:#5b6b78; --line:#d5dee6;
+  --accent:#2f6df6; --pop:#ff7a3d; --good:#1f9d63; --gold:#e6a700;
+  --code-bg:#0f1b26; --code-ink:#e6f1ff; --gutter:#5d7488;
+  --display:"Bricolage Grotesque",ui-rounded,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c141b; --panel:#152230; --ink:#e7eef4; --muted:#93a4b3; --line:#243545;
+  --accent:#6b9cff; --pop:#ff9563; --good:#46c98d; --gold:#ffc83d; --code-bg:#08111a; --code-ink:#e6f1ff; --gutter:#4b6175; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c141b; --panel:#152230; --ink:#e7eef4; --muted:#93a4b3; --line:#243545;
+  --accent:#6b9cff; --pop:#ff9563; --good:#46c98d; --gold:#ffc83d; --code-bg:#08111a; --code-ink:#e6f1ff; --gutter:#4b6175; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);padding-block:16px;padding-inline:16px;margin:0}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:0;font-weight:800;letter-spacing:-.02em}
+h1 span{color:var(--pop)}
+h2{font-size:1.1rem;margin:0 0 10px}
+.sub{color:var(--muted);margin:2px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font-family:var(--display);font-weight:700;font-size:.92rem;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 13px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.run{background:var(--good);border-color:var(--good);color:#fff;font-size:1.02rem;padding:9px 18px}
+.bench{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.bench{grid-template-columns:1fr}}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.bar{display:flex;gap:6px;padding:8px;border-bottom:2px solid var(--line);align-items:center;flex-wrap:wrap}
+.bar .spacer{flex:1}
+.tab{border-radius:10px;padding:5px 11px;font-family:var(--mono);font-size:.82rem}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 4px}
+.blocks{display:flex;gap:6px;padding:8px;border-bottom:2px solid var(--line);overflow-x:auto}
+.blocks button{font-family:var(--mono);font-size:.75rem;padding:4px 10px;border-radius:8px;white-space:nowrap;border-style:dashed}
+.code{display:flex;flex:1;background:var(--code-bg);min-height:380px}
+.nums{font-family:var(--mono);font-size:14px;line-height:1.55;color:var(--gutter);padding:14px 8px 14px 12px;text-align:right;user-select:none;overflow:hidden;white-space:pre;font-variant-numeric:tabular-nums}
+textarea{flex:1;min-width:0;width:100%;resize:none;border:0;background:transparent;color:var(--code-ink);font-family:var(--mono);font-size:14px;line-height:1.55;padding:14px 14px 14px 6px;tab-size:2;white-space:pre;overflow:auto}
+.screen-wrap{flex:1;display:flex;min-height:380px;background:#fff}
+iframe{flex:1;width:100%;border:0;background:#fff}
+.box.big{position:fixed;inset:0;z-index:20;border-radius:0;padding-top:env(safe-area-inset-top,0px)}
+.console{font-family:var(--mono);font-size:.8rem;background:var(--code-bg);color:var(--code-ink);height:96px;overflow:auto;padding:8px 12px;margin:0;white-space:pre-wrap}
+.console .err{color:#ff8a8a}
+.lower{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media (max-width:860px){.lower{grid-template-columns:1fr}}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.buddy{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+@media (max-width:520px){.buddy{grid-template-columns:1fr}}
+.bot{width:76px;height:76px}
+.say{font-size:1.02rem;line-height:1.5;max-width:65ch;margin:0 0 10px}
+.say code,.ch code{font-family:var(--mono);background:var(--bg);padding:1px 6px;border-radius:6px;font-size:.88em}
+.asks button{font-size:.82rem;padding:5px 11px}
+.stars{font-size:1.05rem;color:var(--gold);font-weight:800}
+.ch{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ch li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--bg)}
+.ch input{width:20px;height:20px;margin-top:2px;accent-color:var(--good);flex:none}
+.ch label{line-height:1.4;cursor:pointer}
+.ch li.done label{color:var(--muted);text-decoration:line-through}
+.idea{background:var(--panel);border:2px solid var(--accent);border-radius:16px;padding:16px;display:grid;gap:10px}
+.idea h2{margin:0;font-size:1.25rem}
+.idea h2 span{color:var(--accent)}
+.idea-row{display:flex;gap:8px;flex-wrap:wrap}
+.idea-row textarea{flex:1 1 320px;min-height:64px;resize:vertical;font-family:var(--display);font-size:1.05rem;line-height:1.4;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap}
+.idea-btns{display:flex;flex-direction:column;gap:8px}
+@media (max-width:560px){.idea-btns{flex-direction:row;flex-wrap:wrap}}
+.make{background:var(--accent);border-color:var(--accent);color:#fff;font-size:1.05rem;padding:10px 20px}
+.make:disabled,.tweak:disabled{opacity:.55;cursor:wait}
+.chips button{font-size:.82rem;padding:5px 11px;font-weight:600}
+.game-opts{display:grid;gap:10px;padding:12px;border-radius:12px;background:var(--bg)}
+.gtypes button{font-size:.88rem;padding:6px 12px}
+.gtypes button[aria-pressed="true"]{background:var(--pop);border-color:var(--pop);color:#fff}
+.field{font-family:var(--display);font-size:.95rem;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:6px 10px;width:150px;max-width:100%}
+.field:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.status{margin:0;color:var(--muted);font-weight:600;min-height:1.4em}
+.status.working::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pop);margin-right:8px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:30}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.blink{animation:blink 4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>The <span>Coding</span> Lab</h1>
+      <p class="sub">Type code on the left. Watch it come alive on the right.</p>
+    </div>
+    <div class="row">
+      <label class="label" for="starter">Start from</label>
+      <select id="starter">
+        <option value="ball">⚽ Bouncy ball</option>
+        <option value="jumper">🐸 Jump game (platformer)</option>
+        <option value="catch">⭐ Catch the star (arrow keys)</option>
+        <option value="clicker">👆 Clicker game</option>
+        <option value="paint">🎨 Drawing pad</option>
+        <option value="rainbow">🌈 Rainbow text</option>
+        <option value="blank">✨ Blank page</option>
+      </select>
+      <button id="save">💾 Save</button>
+      <select id="mine" aria-label="My saved projects"><option value="">📂 My projects</option></select>
+    </div>
+  </header>
+
+  <section class="idea" aria-label="Idea machine">
+    <h2>💡 <span>Idea Machine</span>: type an idea, and Byte builds it</h2>
+    <div class="row" role="tablist" aria-label="What to make">
+      <button class="tab mode" data-mode="game" aria-selected="true">🎮 Video game</button>
+      <button class="tab mode" data-mode="any" aria-selected="false">✨ Anything</button>
+    </div>
+    <div class="game-opts" id="gameOpts">
+      <div class="row gtypes" id="gtypes" aria-label="Kind of game"></div>
+      <div class="row">
+        <label class="label" for="hero">Hero</label>
+        <input id="hero" class="field" maxlength="40" value="🐱 cat">
+        <label class="label" for="enemy">Bad guys</label>
+        <input id="enemy" class="field" maxlength="40" value="👾 aliens">
+        <label class="label" for="world">World</label>
+        <select id="world">
+          <option>🌌 outer space</option><option>🌳 jungle</option><option>🏙️ city</option>
+          <option>🌊 underwater</option><option>🏰 castle</option><option>🌋 volcano</option><option>❄️ snow land</option>
+        </select>
+      </div>
+    </div>
+    <div class="idea-row">
+      <textarea id="ideaBox" aria-label="Your idea"></textarea>
+      <div class="idea-btns">
+        <button class="make" id="make">✨ Make it!</button>
+        <button class="tweak" id="tweak" title="Change the code that's already in the editor">🔧 Change my code</button>
+        <button id="stop" hidden>■ Stop</button>
+      </div>
+    </div>
+    <div class="row chips" id="chips"><span class="label">Try:</span></div>
+    <p class="status" id="status"></p>
+  </section>
+
+  <div class="bench">
+    <section class="box" aria-label="Code editor">
+      <div class="bar" role="tablist">
+        <button class="tab" role="tab" data-tab="html" aria-selected="false">HTML</button>
+        <button class="tab" role="tab" data-tab="css" aria-selected="false">CSS</button>
+        <button class="tab" role="tab" data-tab="js" aria-selected="true">JavaScript</button>
+        <span class="spacer"></span>
+        <button class="run" id="run">▶ Run</button>
+      </div>
+      <div class="blocks" id="blocks" aria-label="Quick code blocks"></div>
+      <div class="code">
+        <div class="nums" id="nums" aria-hidden="true">1</div>
+        <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea>
+      </div>
+    </section>
+    <section class="box" id="screenBox" aria-label="Live screen">
+      <div class="bar"><span class="label">Live screen</span><span class="spacer"></span>
+        <label class="label"><input type="checkbox" id="auto" checked> auto-run</label>
+        <button id="big">⛶ Big screen</button></div>
+      <div class="screen-wrap"><iframe id="screen" sandbox="allow-scripts" title="Your program"></iframe></div>
+      <pre class="console" id="console" aria-live="polite"></pre>
+    </section>
+  </div>
+
+  <div class="lower">
+    <section class="card buddy" aria-label="Helper buddy">
+      <svg class="bot" viewBox="0 0 80 80" aria-hidden="true">
+        <rect x="14" y="20" width="52" height="44" rx="14" fill="var(--accent)"/>
+        <rect x="36" y="8" width="8" height="12" rx="3" fill="var(--pop)"/>
+        <circle cx="40" cy="8" r="6" fill="var(--pop)"/>
+        <g class="blink" style="transform-origin:40px 38px">
+          <circle cx="30" cy="38" r="6" fill="#fff"/><circle cx="50" cy="38" r="6" fill="#fff"/>
+          <circle cx="31" cy="39" r="3" fill="#14212b"/><circle cx="51" cy="39" r="3" fill="#14212b"/>
+        </g>
+        <path d="M30 52 Q40 59 50 52" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <p class="say" id="say">Hi Kaian! I'm <b>Byte</b>. Pick a starter, change some numbers, and watch what happens. The dashed buttons above the code drop in ready-made pieces. Tap a question if you get stuck!</p>
+        <div class="row asks" id="asks"></div>
+      </div>
+    </section>
+    <section class="card" aria-label="Challenges">
+      <div class="row" style="justify-content:space-between"><h2>Challenges</h2><span class="stars" id="stars">★ 0</span></div>
+      <ul class="ch" id="challenges"></ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const starters = {
+  ball:{name:"Bouncy ball",
+    html:`<canvas id="c" width="400" height="300"></canvas>`,
+    css:`body{margin:0;display:grid;place-items:center;height:100vh;background:#1b2a3a}
+canvas{background:#0f1b26;border-radius:12px;max-width:100%}`,
+    js:`const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+let x = 50, y = 50;
+let speedX = 4, speedY = 3;   // try bigger numbers!
+let size = 20;                // how big the ball is
+let color = "orange";         // try "lime" or "hotpink"
+
+function draw(){
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, size, 0, Math.PI * 2);
+  ctx.fill();
+  x += speedX; y += speedY;
+  if (x < size || x > c.width - size) speedX = -speedX;
+  if (y < size || y > c.height - size) speedY = -speedY;
+  requestAnimationFrame(draw);
+}
+draw();`},
+  catch:{name:"Catch the star",
+    html:`<p id="score">Score: 0</p>
+<canvas id="c" width="400" height="300"></canvas>
+<p class="tip">Click the game, then use the arrow keys!</p>`,
+    css:`body{margin:0;text-align:center;background:#101828;color:white;font-family:sans-serif}
+canvas{background:#1d2b44;border-radius:12px;max-width:100%}
+#score{font-size:24px;margin:10px}
+.tip{opacity:.6}`,
+    js:`const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+let player = { x: 200, y: 150, size: 18, speed: 5 };  // try speed: 10
+let star = { x: 80, y: 80 };
+let score = 0;
+const keys = {};
+
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup",   e => keys[e.key] = false);
+
+function moveStar(){
+  star.x = 20 + Math.random() * (c.width - 40);
+  star.y = 20 + Math.random() * (c.height - 40);
+}
+
+function loop(){
+  if (keys.ArrowLeft)  player.x -= player.speed;
+  if (keys.ArrowRight) player.x += player.speed;
+  if (keys.ArrowUp)    player.y -= player.speed;
+  if (keys.ArrowDown)  player.y += player.speed;
+
+  // did we touch the star?
+  if (Math.hypot(player.x - star.x, player.y - star.y) < player.size + 12) {
+    score++;
+    document.getElementById("score").textContent = "Score: " + score;
+    moveStar();
+  }
+
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.font = "28px sans-serif";
+  ctx.fillText("⭐", star.x - 14, star.y + 10);
+  ctx.fillStyle = "#4ade80";
+  ctx.fillRect(player.x - player.size, player.y - player.size, player.size * 2, player.size * 2);
+  requestAnimationFrame(loop);
+}
+loop();`},
+  jumper:{name:"Jump game",
+    html:`<p id="info">Coins: 0 · ← → to move, ↑ or Space to jump</p>
+<canvas id="c" width="480" height="300"></canvas>`,
+    css:`body{margin:0;text-align:center;background:#0e1626;color:white;font-family:sans-serif}
+canvas{background:linear-gradient(#7dd3fc,#e0f2fe);border-radius:12px;max-width:100%}
+#info{margin:8px}`,
+    js:`const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+const GRAVITY = 0.6;      // try 0.3 for moon jumping!
+const JUMP = 12;          // how high you jump
+const SPEED = 4;          // how fast you run
+
+let hero = { x: 40, y: 200, vx: 0, vy: 0, w: 28, h: 28, onGround: false };
+const platforms = [
+  { x: 0,   y: 280, w: 480, h: 20 },   // the ground
+  { x: 90,  y: 220, w: 90,  h: 14 },
+  { x: 230, y: 170, w: 90,  h: 14 },
+  { x: 360, y: 120, w: 100, h: 14 },
+];
+let coins = [ {x:130,y:195}, {x:270,y:145}, {x:410,y:95}, {x:450,y:255} ];
+let score = 0;
+const keys = {};
+addEventListener("keydown", e => { keys[e.key] = true; if (e.key === " ") e.preventDefault(); });
+addEventListener("keyup",   e => keys[e.key] = false);
+// tap the screen to jump on a tablet
+c.addEventListener("pointerdown", () => { if (hero.onGround) hero.vy = -JUMP; });
+
+function loop(){
+  hero.vx = 0;
+  if (keys.ArrowLeft)  hero.vx = -SPEED;
+  if (keys.ArrowRight) hero.vx =  SPEED;
+  if ((keys.ArrowUp || keys[" "]) && hero.onGround) hero.vy = -JUMP;
+
+  hero.vy += GRAVITY;
+  hero.x += hero.vx;
+  hero.y += hero.vy;
+  hero.onGround = false;
+
+  // land on platforms
+  for (const p of platforms) {
+    if (hero.x + hero.w > p.x && hero.x < p.x + p.w &&
+        hero.y + hero.h > p.y && hero.y + hero.h < p.y + p.h + hero.vy + 1 && hero.vy >= 0) {
+      hero.y = p.y - hero.h; hero.vy = 0; hero.onGround = true;
+    }
+  }
+  hero.x = Math.max(0, Math.min(c.width - hero.w, hero.x));
+
+  // grab coins
+  coins = coins.filter(k => {
+    const hit = Math.abs(hero.x + 14 - k.x) < 22 && Math.abs(hero.y + 14 - k.y) < 22;
+    if (hit) score++;
+    return !hit;
+  });
+  document.getElementById("info").textContent =
+    coins.length ? "Coins: " + score + " · ← → to move, ↑ or Space to jump" : "🎉 You got them all!";
+
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "#16a34a";                       // platform color
+  platforms.forEach(p => ctx.fillRect(p.x, p.y, p.w, p.h));
+  ctx.font = "22px sans-serif";
+  coins.forEach(k => ctx.fillText("🪙", k.x - 11, k.y + 8));
+  ctx.font = "28px sans-serif";
+  ctx.fillText("🐸", hero.x - 2, hero.y + 25);    // try "🐱" or "🤖"
+  requestAnimationFrame(loop);
+}
+loop();`},
+  clicker:{name:"Clicker game",
+    html:`<h1>Score: <span id="score">0</span></h1>
+<button id="btn">Click me!</button>
+<p id="msg"></p>`,
+    css:`body{font-family:sans-serif;text-align:center;background:#fff4e6;padding-top:40px}
+button{font-size:28px;padding:20px 40px;border-radius:20px;border:none;background:#ff7a3d;color:white;cursor:pointer}
+button:active{transform:scale(.95)}`,
+    js:`let score = 0;
+const btn = document.getElementById("btn");
+btn.onclick = () => {
+  score = score + 1;          // try + 10!
+  document.getElementById("score").textContent = score;
+  if (score === 10) {
+    document.getElementById("msg").textContent = "🎉 You hit 10!";
+  }
+  console.log("Score is now", score);
+};`},
+  paint:{name:"Drawing pad",
+    html:`<canvas id="c" width="400" height="300"></canvas>
+<div>
+  <button onclick="pen='red'">🔴</button>
+  <button onclick="pen='blue'">🔵</button>
+  <button onclick="pen='green'">🟢</button>
+  <button onclick="ctx.clearRect(0,0,400,300)">Clear</button>
+</div>`,
+    css:`body{margin:0;text-align:center;background:#f3f0ff;font-family:sans-serif;padding-top:10px}
+canvas{background:white;border-radius:12px;cursor:crosshair;max-width:100%;touch-action:none}
+button{font-size:20px;margin:6px;padding:6px 12px;border-radius:10px;border:1px solid #ccc;background:white}`,
+    js:`const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+let pen = "red";
+let brush = 6;        // try 20 for a fat brush
+let drawing = false;
+
+c.onpointerdown = e => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+c.onpointerup   = () => drawing = false;
+c.onpointermove = e => {
+  if (!drawing) return;
+  ctx.strokeStyle = pen;
+  ctx.lineWidth = brush;
+  ctx.lineCap = "round";
+  ctx.lineTo(e.offsetX, e.offsetY);
+  ctx.stroke();
+};`},
+  rainbow:{name:"Rainbow text",
+    html:`<h1 id="t">I can code!</h1>`,
+    css:`body{display:grid;place-items:center;height:100vh;margin:0;background:#111}
+h1{font-family:sans-serif;font-size:60px}`,
+    js:`const colors = ["red","orange","yellow","lime","cyan","violet"];
+let i = 0;
+setInterval(() => {
+  document.getElementById("t").style.color = colors[i];
+  i = (i + 1) % colors.length;
+}, 300);   // smaller number = faster`},
+  blank:{name:"Blank page",html:`<h1>Hello!</h1>`,css:`body{font-family:sans-serif}`,js:`console.log("Ready to code!");`}
+};
+
+const blocks = {
+  html:[["Title","<h1>My title</h1>\n"],["Words","<p>Some words here.</p>\n"],["Button",'<button id="myBtn">Press me</button>\n'],["Picture box",'<div class="box"></div>\n'],["List","<ul>\n  <li>One</li>\n  <li>Two</li>\n</ul>\n"]],
+  css:[["Color","color: purple;\n"],["Background","background: lightblue;\n"],["Big text","font-size: 48px;\n"],["Round corners","border-radius: 20px;\n"],["Box",".box{\n  width: 100px;\n  height: 100px;\n  background: tomato;\n}\n"],["Center it","text-align: center;\n"]],
+  js:[["Say hi",'console.log("Hi!");\n'],["Variable","let score = 0;\n"],["If",'if (score > 5) {\n  console.log("Wow!");\n}\n'],["Repeat","for (let i = 0; i < 5; i++) {\n  console.log(i);\n}\n"],["On click",'document.getElementById("myBtn").onclick = () => {\n  alert("Clicked!");\n};\n'],["Random number","let n = Math.floor(Math.random() * 10);\n"],["Every second",'setInterval(() => {\n  console.log("tick");\n}, 1000);\n']]
+};
+
+const tips = [
+  ["What is HTML?","<b>HTML</b> is the stuff on the page: words, buttons, pictures. <code>&lt;h1&gt;</code> makes a big title and <code>&lt;button&gt;</code> makes a button."],
+  ["What is CSS?","<b>CSS</b> picks how things look: colors, sizes, where they go. Try <code>color: purple;</code> or <code>font-size: 40px;</code>."],
+  ["What is JavaScript?","<b>JavaScript</b> makes things <i>do</i> stuff: move, count, react when you click. It's the brain of your program."],
+  ["What's a variable?","A <b>variable</b> is a box with a name that holds a value. <code>let score = 0;</code> makes a box called score with 0 inside."],
+  ["What's an if?","An <b>if</b> asks a yes-or-no question. <code>if (score === 10)</code> means \"only do this when score is 10\"."],
+  ["Something broke!","Every coder breaks stuff, that's how you learn! Look at the console under the screen for red text. It tells you the line number. Often it's a missing <code>)</code>, <code>}</code> or quote."],
+  ["Show me a secret","Press <b>⛶ Big screen</b> to play your game full size. And hit <b>💾 Save</b> to keep your project for next time!"]
+];
+
+const challengeList = [
+  ["ball","Make the bouncy ball <b>twice as fast</b>."],
+  ["ball","Make the ball a <b>different color</b>."],
+  ["ball","Make the ball <b>change color when it bounces</b>. Hint: set <code>color</code> inside the <code>if</code> lines."],
+  ["catch","In Catch the star, make the player a <b>different color</b>."],
+  ["catch","Make each star worth <b>5 points</b>."],
+  ["clicker","In the clicker, show a message when you reach <b>50</b>."],
+  ["paint","Add a <b>yellow</b> 🟡 pen button to the drawing pad."],
+  ["blank","Make your <b>own page about you</b> with a title, a color and a button."]
+];
+
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+
+let code = structuredClone(starters.ball), tab = "js", timer;
+const $ = id => document.getElementById(id);
+const ed = $("editor"), out = $("console"), nums = $("nums");
+
+function say(html){ $("say").innerHTML = html; }
+function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1800); }
+function lines(){ const n = ed.value.split("\n").length; nums.textContent = Array.from({length:n},(_,i)=>i+1).join("\n"); nums.scrollTop = ed.scrollTop; }
+function show(){
+  ed.value = code[tab]; lines();
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected", x.dataset.tab===tab));
+  const b = $("blocks"); b.innerHTML = "";
+  blocks[tab].forEach(([label,snip])=>{ const btn=document.createElement("button"); btn.textContent="+ "+label;
+    btn.onclick=()=>{ ed.focus(); ed.setRangeText(snip, ed.selectionStart, ed.selectionEnd, "end"); ed.dispatchEvent(new Event("input")); };
+    b.appendChild(btn); });
+}
+function run(){
+  out.innerHTML = "";
+  const hook = `<script>
+    const send=(t,a)=>parent.postMessage({codelab:1,t,m:a.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" ")},"*");
+    const l=console.log; console.log=(...a)=>{send("log",a);l(...a)};
+    window.alert=(m)=>send("log",["💬 "+m]);
+    window.onerror=(m,s,line)=>{send("err",["Line "+line+": "+m])};
+  <\/script>`;
+  $("screen").srcdoc = `<!doctype html><html><head><style>${code.css}</style>${hook}</head><body>${code.html}<script>${code.js}<\/script></body></html>`;
+}
+window.addEventListener("message",e=>{
+  if(!e.data||!e.data.codelab) return;
+  const d=document.createElement("div"); d.textContent=(e.data.t==="err"?"⚠ ":"› ")+e.data.m;
+  if(e.data.t==="err"){ d.className="err";
+    say("Uh oh, I spotted a bug: <code>"+e.data.m.replace(/</g,"&lt;")+"</code>. Check that line in the JavaScript tab for a typo!"); }
+  out.appendChild(d); out.scrollTop=out.scrollHeight;
+});
+
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; show(); });
+ed.addEventListener("input",()=>{ code[tab]=ed.value; lines();
+  if($("auto").checked){ clearTimeout(timer); timer=setTimeout(run,600); } });
+ed.addEventListener("scroll",()=>nums.scrollTop=ed.scrollTop);
+ed.addEventListener("keydown",e=>{
+  if(e.key==="Tab"){ e.preventDefault(); ed.setRangeText("  ",ed.selectionStart,ed.selectionEnd,"end"); ed.dispatchEvent(new Event("input")); }
+  if(e.key==="Enter"){ // keep indentation
+    const before = ed.value.slice(0, ed.selectionStart).split("\n").pop();
+    const indent = before.match(/^\s*/)[0] + (/[{(\[]\s*$/.test(before) ? "  " : "");
+    e.preventDefault(); ed.setRangeText("\n"+indent, ed.selectionStart, ed.selectionEnd, "end"); ed.dispatchEvent(new Event("input"));
+  }
+});
+$("run").onclick=run;
+
+$("starter").onchange=e=>{ const k=e.target.value; code=structuredClone(starters[k]); tab="js"; show(); run();
+  say("Loaded <b>"+starters[k].name+"</b>! Look for the <code>// try</code> notes in the code for fun things to change."); };
+
+$("big").onclick=()=>{ const box=$("screenBox"); const on=box.classList.toggle("big");
+  $("big").textContent = on ? "✕ Small screen" : "⛶ Big screen"; $("screen").focus(); };
+
+function refreshMine(){
+  const saved = store.get("codelab-projects",{}); const sel=$("mine");
+  sel.innerHTML='<option value="">📂 My projects</option>';
+  Object.keys(saved).forEach(n=>{ const o=document.createElement("option"); o.value=n; o.textContent=n; sel.appendChild(o); });
+}
+let saveCount = 0;
+$("save").onclick=()=>{
+  const saved = store.get("codelab-projects",{});
+  const name = "Project " + (Object.keys(saved).length + 1) + " (" + new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"}) + ")";
+  saved[name] = code;
+  if(store.set("codelab-projects",saved)){ refreshMine(); toast("💾 Saved as "+name); } else toast("Saving isn't available in this window");
+};
+$("mine").onchange=e=>{ const n=e.target.value; if(!n) return;
+  const saved=store.get("codelab-projects",{}); if(saved[n]){ code=structuredClone(saved[n]); show(); run(); say("Opened <b>"+n+"</b>. Keep building!"); }
+  e.target.value=""; };
+
+const asks=$("asks");
+tips.forEach(([q,a])=>{const b=document.createElement("button");b.textContent=q;b.onclick=()=>say(a);asks.appendChild(b);});
+
+let done = store.get("codelab-done",[]);
+function drawChallenges(){
+  const ul=$("challenges"); ul.innerHTML="";
+  challengeList.forEach(([starter,text],i)=>{
+    const li=document.createElement("li"); if(done.includes(i)) li.className="done";
+    li.innerHTML=`<input type="checkbox" id="ch${i}" ${done.includes(i)?"checked":""}><label for="ch${i}">${text}</label>`;
+    li.querySelector("input").onchange=ev=>{
+      done = ev.target.checked ? [...done,i] : done.filter(x=>x!==i); store.set("codelab-done",done); drawChallenges();
+      if(ev.target.checked){ toast("⭐ Nice work!"); say(done.length===challengeList.length ? "🏆 You finished EVERY challenge! You're a real coder now." : "Great job! You've got "+done.length+" star"+(done.length>1?"s":"")+". Try the next one!"); }
+    };
+    ul.appendChild(li);
+  });
+  $("stars").textContent="★ "+done.length+" / "+challengeList.length;
+}
+
+/* ---------- Idea Machine ---------- */
+const ideaSets = {
+  any:["A pet dog you can feed and play with","A piano that plays notes when you click keys",
+    "Fireworks that pop where I click","A quiz about animals with 3 questions"],
+  game:["Add power-ups that make you fast","Make a boss at the end","Add 3 levels that get harder","Collect gems for points"]
+};
+const gameTypes = [
+  ["platformer","🏃 Jump & run"],["shooter","🚀 Space shooter"],["dodge","☄️ Dodge it"],
+  ["maze","🌀 Maze"],["racing","🏎️ Racing"],["catch","🧺 Catch it"],["flappy","🐦 Flappy fly"],["fighter","🥊 Battle"]
+];
+let gameType = "platformer", mode = "game";
+gameTypes.forEach(([k,label])=>{ const b=document.createElement("button"); b.textContent=label; b.dataset.g=k;
+  b.setAttribute("aria-pressed", k===gameType);
+  b.onclick=()=>{ gameType=k; document.querySelectorAll("#gtypes button").forEach(x=>x.setAttribute("aria-pressed", x===b)); };
+  $("gtypes").appendChild(b); });
+function drawChips(){
+  const box=$("chips"); box.innerHTML='<span class="label">'+(mode==="game"?"Add to your game:":"Try:")+'</span>';
+  ideaSets[mode].forEach(t=>{ const b=document.createElement("button"); b.textContent=t;
+    b.onclick=()=>{ const v=$("ideaBox").value.trim(); $("ideaBox").value = mode==="game" && v ? v+". "+t : t; $("ideaBox").focus(); };
+    box.appendChild(b); });
+}
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.mode; document.querySelectorAll(".mode").forEach(x=>x.setAttribute("aria-selected", x===b));
+  $("gameOpts").hidden = mode!=="game"; $("make").textContent = mode==="game" ? "🎮 Make my game!" : "✨ Make it!"; drawChips();
+});
+drawChips(); $("make").textContent = "🎮 Make my game!";
+
+const GAME_RULES = `Build a complete, polished, FUN video game (this is the big one, so make it great):
+- A title screen with the game name and "Press Space or tap to start", then play, then a Game Over or You Win screen with the score and "Press Space or tap to play again".
+- Score shown on screen, lives or health, and at least 3 levels or waves that get harder.
+- Smooth animation with requestAnimationFrame on a canvas about 480x360. Draw characters with big emoji or colorful canvas shapes, with a nice background for the world.
+- Simple sound effects made with the Web Audio API (start the AudioContext on the first key press or tap), like a beep for points and a low buzz for getting hit. Wrap sound code in try/catch so the game still works without sound.
+- Keyboard controls (arrow keys / WASD / Space) AND on-screen touch buttons or tap controls for tablets. Show the controls on the title screen.
+- Fair difficulty: easy at first. Use a little particle burst or screen shake for hits and points.
+- 120-300 lines of JavaScript, organized with clear // comments, plus a few "// try changing this" notes on things like speed, gravity and number of lives near the top.`;
+
+function gamePrompt(extra){
+  const type = gameTypes.find(g=>g[0]===gameType)[1].replace(/^\S+\s/,"");
+  return `${RULES}\n\n${GAME_RULES}\n\nThe game: a ${type} game (${gameType}). The hero is: ${$("hero").value.trim()||"a hero"}. The bad guys are: ${$("enemy").value.trim()||"monsters"}. The world is: ${$("world").value}.` + (extra ? `\nKaian's extra ideas: ${extra}` : "");
+}
+
+const RULES = `You are Byte, a friendly coding buddy building small web projects for a kid named Kaian.
+Write code that runs in one page with no external files, libraries, images or internet (draw with canvas, CSS shapes or emoji).
+Keep it simple and fun, about 30-120 lines of JavaScript, with short // comments a kid can read, including a few "// try changing this" notes on numbers or colors.
+If it's a game, show the controls on screen, keep score if it fits, and make it work with both keyboard and mouse/touch clicks when you can. Fit it inside about 400x400 pixels and make it look colorful.
+Keep everything kid-friendly. If the idea isn't okay for kids, build a fun, friendly version instead and say so in the note.
+Reply with ONLY a JSON object: {"name": "short project name", "html": "...body HTML only...", "css": "...", "js": "...", "note": "one or two cheerful sentences to Kaian about what you made and one thing he could try changing"}`;
+
+let sampleFn = null, ideaCtl = null, ideaBusy = false;
+function setBusy(on, msg){
+  ideaBusy = on; $("make").disabled = on; $("tweak").disabled = on; $("stop").hidden = !on;
+  $("status").textContent = msg || ""; $("status").classList.toggle("working", on);
+}
+function errCopy(code){
+  return ({not_granted:"The Idea Machine needs permission to ask Claude. Reload the page to be asked again.",
+    sampling_disabled:"The Idea Machine isn't available on this account.",
+    rate_limited:"Whoa, lots of ideas! Wait a minute, then try again.",
+    session_expired:"Please sign in to Claude again, then try.",
+    refused:"Byte can't build that one. Try a different idea!",
+    invalid_json:"Byte got mixed up writing the code. Press Make it! again.",
+    empty_completion:"Byte didn't come up with anything. Try describing it a little differently."}[code])
+    || "Something went wrong talking to Byte. Try again in a moment.";
+}
+async function build(kind){
+  const idea = $("ideaBox").value.trim();
+  const newGame = mode==="game" && kind==="new";
+  if(!idea && !newGame){ say("Type your idea in the Idea Machine box first! Like: <i>a frog that catches flies</i>."); $("ideaBox").focus(); return; }
+  if(!sampleFn){ say("The Idea Machine only works when this page is open in Claude. You can still code by hand!"); return; }
+  if(ideaBusy) return;
+  ideaCtl = new AbortController();
+  setBusy(true, kind==="tweak" ? "Byte is changing your code…" : newGame ? "Byte is designing your game… (big games take up to a minute)" : "Byte is thinking about your idea…");
+  say(newGame ? "🎮 Ooh, a video game! Building levels, sounds and everything. Hang on…" : "Ooh, good idea! Give me a few seconds…");
+  const prompt = kind==="tweak"
+    ? `${RULES}\n\nKaian already has this project:\nHTML:\n${code.html}\n\nCSS:\n${code.css}\n\nJS:\n${code.js}\n\nChange it like this: ${idea}\nKeep what's already there unless the change needs otherwise. Return the WHOLE updated project.`
+    : newGame ? gamePrompt(idea) : `${RULES}\n\nKaian's idea: ${idea}`;
+  try{
+    const r = await sampleFn.json(prompt, { signal: ideaCtl.signal, cache: false,
+      onText: ({text}) => { $("status").textContent = "Byte is writing code… " + text.split("\n").length + " lines so far"; } });
+    if(!r || typeof r !== "object" || typeof r.js !== "string") throw {code:"invalid_json"};
+    code = { html:String(r.html||""), css:String(r.css||""), js:String(r.js||"") };
+    tab = "js"; show(); run();
+    const name = String(r.name || "your idea").replace(/</g,"&lt;");
+    say("🎉 <b>"+name+"</b> is ready! "+String(r.note||"").replace(/</g,"&lt;")+(newGame?" Press <b>⛶ Big screen</b> to play it full size!":"")+" Press 💾 Save if you want to keep it.");
+    setBusy(false, "Done! Built: " + String(r.name||"your idea"));
+  }catch(e){
+    setBusy(false, e && e.code==="cancelled" ? "Stopped." : "");
+    if(!(e && e.code==="cancelled")) say(errCopy(e && e.code));
+    if(e && (e.code==="not_granted"||e.code==="sampling_disabled")){ $("make").disabled=true; $("tweak").disabled=true; }
+  }
+}
+$("make").onclick=()=>build("new");
+$("tweak").onclick=()=>build("tweak");
+$("stop").onclick=()=>ideaCtl?.abort();
+$("ideaBox").addEventListener("keydown",e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); build("new"); } });
+(async()=>{ try{ sampleFn = window.claude ? await window.claude.use("sample") : null; }catch(e){ sampleFn=null; }
+  if(!sampleFn) $("status").textContent = "The Idea Machine works when this page is opened in Claude."; })();
+
+refreshMine(); drawChallenges(); show(); run();
+</script>
+
+</body></html>

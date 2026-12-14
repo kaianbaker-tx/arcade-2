@@ -1,0 +1,315 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ash the Lookout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: one column — Ash's face + speech bubble on top, camera window, then chunky marker buttons */
+:root{
+  --paper:#dff1ee;      /* minty sketchbook paper */
+  --ink:#24323a;        /* marker outline */
+  --ash:#ffb347;        /* Ash's body, calm */
+  --ash-alert:#ff6b5b;  /* Ash's body, warning */
+  --bubble:#ffffff;
+  --chip-on:#ffd23f;
+  --muted:#5b6d72;
+  --font-display:"Gaegu","Comic Sans MS","Chalkboard SE",cursive;
+  --font-body:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{
+  background:var(--paper);
+  background-image:radial-gradient(color-mix(in srgb,var(--ink) 12%,transparent) 1.2px,transparent 1.3px);
+  background-size:22px 22px;
+  color:var(--ink);font-family:var(--font-body);font-size:18px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:720px;margin:0 auto;padding-block:18px 28px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;gap:14px}
+#face{width:118px;flex:0 0 118px;transition:transform .2s}
+#face.alert{animation:shake .35s infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+#body{fill:var(--ash);transition:fill .2s}
+#face.alert #body{fill:var(--ash-alert)}
+.bubble{position:relative;flex:1;min-width:0;background:var(--bubble);border:3px solid var(--ink);
+  border-radius:22px 26px 20px 24px;padding:12px 16px;box-shadow:4px 4px 0 var(--ink)}
+.bubble::before{content:"";position:absolute;left:-14px;top:38%;border:9px solid transparent;border-right:12px solid var(--ink)}
+.bubble::after{content:"";position:absolute;left:-8px;top:calc(38% + 3px);border:6px solid transparent;border-right:9px solid var(--bubble)}
+h1{font-family:var(--font-display);font-weight:700;font-size:2.2rem;line-height:1;margin:0;text-wrap:balance}
+#say{margin:4px 0 0;font-size:1.15rem;line-height:1.3}
+.stage{position:relative;width:100%;max-width:100%;aspect-ratio:4/3;background:var(--ink);
+  border:4px solid var(--ink);border-radius:18px 24px 16px 22px;overflow:hidden;box-shadow:5px 5px 0 var(--ink)}
+.stage.alert{border-color:var(--ash-alert);box-shadow:5px 5px 0 var(--ash-alert)}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;
+  font-family:var(--font-display);font-size:1.6rem;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font-family:var(--font-display);font-weight:700;font-size:1.3rem;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:14px 18px 12px 16px;padding:8px 16px;cursor:pointer;
+  box-shadow:3px 3px 0 var(--ink);transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+#go{background:var(--ash);font-size:1.6rem;padding:10px 24px}
+.chip[aria-pressed="true"]{background:var(--chip-on)}
+.chip[aria-pressed="false"]{color:var(--muted);text-decoration:line-through}
+.label{font-family:var(--font-display);font-weight:700;font-size:1.15rem;margin:0 0 6px}
+.note{color:var(--muted);font-size:1rem;margin:0;line-height:1.35}
+/* Floating mini window */
+body.mini{padding:8px;background-size:16px 16px;display:flex;flex-direction:column;gap:8px;height:100%;box-sizing:border-box;margin:0}
+body.mini .top{gap:10px}
+body.mini #face{width:62px;flex-basis:62px}
+body.mini h1{display:none}
+body.mini #say{font-size:1rem;margin:0}
+body.mini .bubble{padding:6px 10px;box-shadow:2px 2px 0 var(--ink)}
+body.mini .stage{flex:1;aspect-ratio:auto;min-height:0;box-shadow:none}
+@media (prefers-reduced-motion:reduce){#face.alert{animation:none}}
+</style>
+
+<div class="wrap">
+  <div class="top" id="top">
+    <svg id="face" viewBox="0 0 120 120" aria-hidden="true">
+      <path id="body" d="M60 8c28 0 50 20 51 50 1 31-22 54-52 54S8 90 9 58C10 28 32 8 60 8z" stroke="#24323a" stroke-width="4"/>
+      <ellipse cx="42" cy="52" rx="13" ry="15" fill="#fff" stroke="#24323a" stroke-width="3"/>
+      <ellipse cx="78" cy="52" rx="13" ry="15" fill="#fff" stroke="#24323a" stroke-width="3"/>
+      <circle id="pl" cx="42" cy="54" r="6" fill="#24323a"/>
+      <circle id="pr" cx="78" cy="54" r="6" fill="#24323a"/>
+      <path id="browL" d="M30 34q12-6 22 0" fill="none" stroke="#24323a" stroke-width="4" stroke-linecap="round"/>
+      <path id="browR" d="M68 34q10-6 22 0" fill="none" stroke="#24323a" stroke-width="4" stroke-linecap="round"/>
+      <path id="mouth" d="M44 82q16 14 32 0" fill="none" stroke="#24323a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="28" cy="74" r="5" fill="#ff8fa3" opacity=".7"/><circle cx="92" cy="74" r="5" fill="#ff8fa3" opacity=".7"/>
+    </svg>
+    <div class="bubble" role="status" aria-live="polite">
+      <h1>Ash</h1>
+      <p id="say">Hi! I'm Ash, your lookout buddy. Press Start and I'll watch with you.</p>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <video id="cam" playsinline muted></video>
+    <canvas id="draw"></canvas>
+    <div class="idle" id="idle">👀 Ash is waiting to open its eyes…</div>
+  </div>
+
+  <div class="row">
+    <button id="go">▶ Start Ash</button>
+    <button id="pop" title="Ash floats in a little window on top of everything">🪟 Float Ash</button>
+    <button id="flip"title="Switch between front and back camera">🔄 Flip camera</button>
+    <button id="snd" class="chip" aria-pressed="true">🔊 Beeps</button>
+  </div>
+
+  <div>
+    <p class="label">Ash warns me about:</p>
+    <div class="row">
+      <button class="chip watch" data-k="people" aria-pressed="true">🧍 People</button>
+      <button class="chip watch" data-k="sharp" aria-pressed="true">🔪 Sharp things</button>
+      <button class="chip watch" data-k="ride" aria-pressed="true">🚗 Cars and bikes</button>
+    </div>
+  </div>
+
+  <p class="note">Ash thinks right here on your device. Nothing from the camera gets sent anywhere.<br>Ash is a helper, not a guard. Always look around with your own eyes too!</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script>
+// ===== What Ash knows about =====
+const KINDS = {
+  people: {names:["person"], word:"Person", color:"#3a86ff", pitch:660},
+  sharp:  {names:["knife","scissors"], word:"Sharp thing", color:"#ff006e", pitch:1046},
+  ride:   {names:["car","bicycle","motorcycle","bus","truck"], word:"Vehicle", color:"#8338ec", pitch:392}
+};
+const watching = {people:true, sharp:true, ride:true};
+let beepsOn = true;
+
+// Remember every part of the page, so Ash can find them even inside the floating window
+const parts = {};
+document.querySelectorAll("[id]").forEach(n => parts[n.id] = n);
+const $ = id => parts[id];
+// Floating window: timers run there so Ash keeps watching while you use other apps
+let pip = null, gen = 0;
+const tick = (fn, ms) => (pip || window).setTimeout(fn, ms);
+const video = $("cam"), canvas = $("draw"), ctx = canvas.getContext("2d");
+let model = null, stream = null, facing = "environment", running = false;
+let threat = null; // the closest thing Ash is worried about
+
+function say(t){ $("say").textContent = t; }
+function kindOf(cls){ for (const k in KINDS) if (KINDS[k].names.includes(cls)) return k; return null; }
+
+// ===== Ash's face =====
+function setMood(alert, lookX = 0.5, lookY = 0.5){
+  $("face").classList.toggle("alert", alert);
+  $("stage").classList.toggle("alert", alert);
+  const dx = (lookX - 0.5) * 10, dy = (lookY - 0.5) * 10;
+  $("pl").setAttribute("cx", 42 + dx); $("pl").setAttribute("cy", 54 + dy);
+  $("pr").setAttribute("cx", 78 + dx); $("pr").setAttribute("cy", 54 + dy);
+  $("mouth").setAttribute("d", alert ? "M50 88q10-12 20 0q-10 8-20 0" : "M44 82q16 14 32 0");
+  $("browL").setAttribute("d", alert ? "M30 30q12 2 22 8" : "M30 34q12-6 22 0");
+  $("browR").setAttribute("d", alert ? "M68 38q10-6 22-8" : "M68 34q10-6 22 0");
+}
+
+// ===== Beeps: closer = faster =====
+let audio = null;
+function beep(freq){
+  if (!audio || !beepsOn) return;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = "square"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.15, audio.currentTime + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.12);
+  o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.13);
+}
+function beepLoop(g = gen){
+  if (g !== gen) return; // an old loop: stop it
+  if (running && threat){
+    beep(KINDS[threat.kind].pitch);
+    const wait = 900 - 760 * Math.min(1, threat.close); // far = slow, close = fast
+    tick(() => beepLoop(g), Math.max(140, wait));
+  } else tick(() => beepLoop(g), 200);
+}
+
+// ===== Camera =====
+async function openCamera(){
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}, audio:false});
+  video.srcObject = stream;
+  video.style.transform = facing === "user" ? "scaleX(-1)" : "";
+  canvas.style.transform = video.style.transform;
+  await video.play();
+}
+
+// ===== Drawing wobbly cartoon boxes =====
+function wobblyBox(x, y, w, h, color){
+  ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.lineJoin = "round";
+  const j = () => (Math.random() - 0.5) * 4;
+  ctx.beginPath();
+  ctx.moveTo(x + j(), y + j()); ctx.lineTo(x + w + j(), y + j());
+  ctx.lineTo(x + w + j(), y + h + j()); ctx.lineTo(x + j(), y + h + j()); ctx.closePath();
+  ctx.stroke();
+}
+function tag(text, x, y, color, mirrored){
+  ctx.save();
+  ctx.font = "bold 26px Gaegu, cursive";
+  const w = ctx.measureText(text).width + 18;
+  if (mirrored){ ctx.translate(x + w / 2, 0); ctx.scale(-1, 1); ctx.translate(-(x + w / 2), 0); }
+  ctx.fillStyle = color; ctx.fillRect(x, Math.max(0, y - 34), w, 34);
+  ctx.fillStyle = "#fff"; ctx.fillText(text, x + 9, Math.max(26, y - 9));
+  ctx.restore();
+}
+
+// ===== Ash's brain loop =====
+let lastSaid = "";
+async function look(g = gen){
+  if (!running || g !== gen) return;
+  if (video.readyState >= 2){
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    const found = await model.detect(video, 10, 0.5);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let best = null;
+    for (const f of found){
+      const k = kindOf(f.class);
+      if (!k || !watching[k]) continue;
+      const [x, y, w, h] = f.bbox;
+      const close = (w * h) / (canvas.width * canvas.height); // bigger box = closer
+      wobblyBox(x, y, w, h, KINDS[k].color);
+      tag(KINDS[k].word + "!", x, y, KINDS[k].color, facing === "user");
+      // sharp things always matter most, then whatever is closest
+      const score = close + (k === "sharp" ? 1 : 0);
+      if (!best || score > best.score) best = {kind:k, close:Math.min(1, close * 2.5), score, cx:(x + w / 2) / canvas.width, cy:(y + h / 2) / canvas.height};
+    }
+    threat = best;
+    if (best){
+      let lx = best.cx; if (facing === "user") lx = 1 - lx;
+      setMood(true, lx, best.cy);
+      const msg = best.kind === "sharp" ? "Careful! I see something sharp!"
+                : best.kind === "ride" ? (best.close > 0.6 ? "Whoa! A vehicle is really close!" : "Heads up, a vehicle is nearby.")
+                : (best.close > 0.6 ? "Someone is right there!" : "I see a person.");
+      if (msg !== lastSaid){ say(msg); lastSaid = msg; }
+    } else {
+      setMood(false);
+      if (lastSaid !== "clear"){ say("All clear! I'm keeping watch. 👀"); lastSaid = "clear"; }
+    }
+  }
+  tick(() => look(g), 150);
+}
+
+// ===== Float Ash anywhere on the computer =====
+function restartLoops(){ gen++; beepLoop(); if (running) look(); }
+$("pop").onclick = async () => {
+  if (pip){ pip.close(); return; }
+  if (!("documentPictureInPicture" in window)){
+    say("Floating works in Chrome or Edge on a computer. Try me there!"); return;
+  }
+  try {
+    pip = await documentPictureInPicture.requestWindow({width:300, height:340});
+  } catch (e){
+    pip = null; say("I couldn't float here. Try me on your arcade website in Chrome!"); return;
+  }
+  document.querySelectorAll('style, link[rel="stylesheet"]').forEach(n => pip.document.head.appendChild(n.cloneNode(true)));
+  pip.document.title = "Ash";
+  pip.document.body.classList.add("mini");
+  pip.document.body.append($("top"), $("stage"));
+  $("pop").textContent = "⬅ Bring Ash back";
+  restartLoops();
+  if (!running) say("I'm floating! Press Start in the big window so I can see.");
+  else say("Wheee, I'm floating! Drag me anywhere.");
+  pip.addEventListener("pagehide", () => {
+    const wrap = document.querySelector(".wrap");
+    wrap.prepend($("stage")); wrap.prepend($("top"));
+    pip = null; $("pop").textContent = "🪟 Float Ash";
+    restartLoops();
+  });
+};
+
+// ===== Buttons =====
+$("go").onclick = async () => {
+  if (running){ // stop
+    running = false; threat = null;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    $("idle").hidden = false; $("go").textContent = "▶ Start Ash";
+    setMood(false); say("Taking a nap. Press Start to wake me up!"); lastSaid = "";
+    return;
+  }
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    say("I can't see here! Try me on a phone or computer browser."); return;
+  }
+  try {
+    say("Opening my eyes…");
+    await openCamera();
+  } catch (e){
+    say("I can't see! The camera is blocked here. Try me on your arcade website and press Allow."); return;
+  }
+  try {
+    if (!model){ say("Waking up my brain… (first time takes a few seconds)"); model = await cocoSsd.load(); }
+  } catch (e){
+    say("My brain didn't load. Check the internet and try again."); return;
+  }
+  $("idle").hidden = true; $("go").textContent = "⏸ Stop Ash";
+  running = true; lastSaid = ""; restartLoops();
+};
+
+$("flip").onclick = async () => {
+  facing = facing === "environment" ? "user" : "environment";
+  if (running){ try { await openCamera(); } catch(e){ say("That camera didn't work. Flip back!"); } }
+  else say(facing === "user" ? "I'll use the selfie camera." : "I'll use the back camera.");
+};
+
+$("snd").onclick = () => {
+  beepsOn = !beepsOn;
+  $("snd").setAttribute("aria-pressed", beepsOn);
+  $("snd").textContent = beepsOn ? "🔊 Beeps" : "🔇 Beeps";
+};
+
+document.querySelectorAll(".watch").forEach(b => b.onclick = () => {
+  const k = b.dataset.k; watching[k] = !watching[k];
+  b.setAttribute("aria-pressed", watching[k]);
+});
+
+beepLoop();
+</script>
+
+</body></html>

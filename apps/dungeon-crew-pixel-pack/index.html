@@ -1,0 +1,349 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dungeon Crew Pixel Pack</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: a dungeon wall of stone "display niches", enemies row, a big boss chamber, helpers row */
+:root{
+  --wall:#14121c; --stone:#221f2e; --stone-hi:#2f2b40; --torch:#f3a43b; --text:#ece6d6; --muted:#a49cb8; --key:#7fd6c2;
+  --display:"Press Start 2P", ui-monospace, monospace;
+  --body:"Pixelify Sans", ui-monospace, system-ui, sans-serif;
+  color-scheme:dark;
+}
+body{background:var(--wall);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;
+  background-image:linear-gradient(var(--stone) 2px,transparent 2px),linear-gradient(90deg,var(--stone) 2px,transparent 2px);
+  background-size:48px 24px;}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:36px}
+header{display:flex;flex-direction:column;gap:12px}
+h1{font-family:var(--display);font-size:clamp(18px,4vw,30px);line-height:1.4;margin:0;color:var(--torch);text-shadow:3px 3px 0 #000;text-wrap:balance}
+.sub{color:var(--muted);margin:0;max-width:60ch}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+button{font-family:var(--display);font-size:10px;background:var(--stone-hi);color:var(--text);border:2px solid #000;box-shadow:3px 3px 0 #000;padding:10px 12px;cursor:pointer}
+button:hover{background:#3d3753}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+button:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+h2{font-family:var(--display);font-size:13px;letter-spacing:.06em;margin:0 0 14px;color:var(--key)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--stone);border:3px solid #000;box-shadow:inset 0 0 0 2px var(--stone-hi);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.niche{background:radial-gradient(circle at 50% 70%,#2c2840,#100e17 75%);border:2px solid #000;display:grid;place-items:center;padding:10px;aspect-ratio:1/1;max-width:100%}
+canvas{image-rendering:pixelated;max-width:100%;height:auto}
+.name{font-family:var(--display);font-size:11px;line-height:1.5;margin:0}
+.role{font-size:13px;color:var(--torch);text-transform:uppercase;letter-spacing:.08em;margin:0}
+.bio{margin:0;color:var(--muted);font-size:15px}
+.hp{font-size:14px;letter-spacing:2px;color:#e2534b;margin:0}
+.card button{align-self:flex-start;margin-top:auto}
+.boss{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center}
+.boss .niche{aspect-ratio:auto}
+.boss .name{font-size:15px}
+@media (max-width:640px){.boss{grid-template-columns:1fr}}
+.play{gap:12px}
+#room{width:100%;max-width:720px;align-self:center;border:3px solid #000;background:#000}
+#room:focus-visible{outline:3px solid var(--key)}
+.playbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.playbar .bio{min-width:0;flex:1 1 220px}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,44px);gap:4px;touch-action:none;
+  grid-template-areas:". up ." "left atk right" ". down ."}
+.pad button{padding:0;font-size:14px;margin:0}
+.pad [data-k=up]{grid-area:up}.pad [data-k=left]{grid-area:left}.pad [data-k=right]{grid-area:right}.pad [data-k=down]{grid-area:down}.pad .atk{grid-area:atk;background:var(--torch);color:#000}
+#sheet-sol{display:block}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--key);color:#000;font-family:var(--display);font-size:10px;padding:10px 14px;border:2px solid #000}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Dungeon Crew Pixel Pack</h1>
+    <p class="sub">9 original pixel characters for a top-down sword adventure. Each one has a "Copy sprite code" button so you can paste it right into your own game.</p>
+    <div class="controls">
+      <button id="animBtn" type="button">Pause animation</button>
+      <button id="sizeBtn" type="button">Bigger pixels</button>
+    </div>
+  </header>
+
+  <section><h2>THE HERO</h2><div id="hero"></div></section>
+  <section>
+    <h2>TRY SPHINX OUT</h2>
+    <div class="play card">
+      <canvas id="room" width="240" height="160" tabindex="0" aria-label="Practice room: walk Sphinx and swing the sword"></canvas>
+      <div class="playbar">
+        <p class="bio" id="score">Arrow keys or WASD to walk. Space to swing. Bop the Gloop!</p>
+        <div class="pad" aria-label="Touch controls">
+          <button type="button" data-k="up" aria-label="Up">▲</button>
+          <button type="button" data-k="left" aria-label="Left">◀</button>
+          <button type="button" data-k="atk" aria-label="Swing sword" class="atk">⚔</button>
+          <button type="button" data-k="right" aria-label="Right">▶</button>
+          <button type="button" data-k="down" aria-label="Down">▼</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section><h2>ENEMIES</h2><div class="grid" id="enemies"></div></section>
+  <section><h2>BOSS</h2><div id="boss"></div></section>
+  <section><h2>HELPERS</h2><div class="grid" id="helpers"></div></section>
+</div>
+<div class="toast" id="toast" hidden>Copied!</div>
+
+<script>
+// mirror helper: write the left half, it builds the right half
+function sym(rows,half){half=half||8;return rows.map(r=>{r=r.padEnd(half,'.').slice(0,half);return r+r.split('').reverse().join('');});}
+
+const K='#0b0a10';
+// red elf hat, front/back
+const HAT=[".........kk.....","......kkkrrk....","....kkrrrrrk....","...krrrrrrrrk...","...kqqqqqqqqk..."];
+const LEGS_A=["....kddkkddk....","....kbbk.kbbk...","....kkkk.kkkk..."], LEGS_B=["....kddkkddk....","...kbbk..kbbk...","...kkkk..kkkk..."];
+const FRONT=[...HAT,".k.khhsssshhk.k.",".kskskssssksksk.","...kssssssssk...","...kttttttttk...","..kstttttttsk...","..ksktbbbbtksk..","...kttttttttk...","...kddddddddk..."];
+const BACK=[...HAT,".k.khhhhhhhhk.k.",".kskhhhhhhhhksk.","...khhhhhhhhk...","...kttttttttk...","..kstttmmttsk...","..ksktmmmmtksk..","...kttmmmmttk...","...kddddddddk..."];
+const SIDE=["..kk............","..krkkkkk.......","...krrrrrk......","....krrrrrrk....","....kqqqqqqqk...","..kskhhhssksk...","...kkhhsssssk...",".....ksssssk....",".....ktttttk....",".....kttsttk....",".....ktbsbbk....",".....kttttk.....",".....kddddk....."];
+const SOL_FR={
+ down:[[...FRONT,...LEGS_A],[...FRONT,...LEGS_B]],
+ up:[[...BACK,...LEGS_A],[...BACK,...LEGS_B]],
+ right:[
+  [...SIDE,".....kdkkdk.....",".....kbkkbk.....",".....kkk.kk....."],
+  [...SIDE,"....kddkkddk....","...kbbk..kbbk...","...kkk....kkk..."]]
+};
+const flipRows=f=>f.map(r=>r.split('').reverse().join(''));
+SOL_FR.left=SOL_FR.right.map(flipRows);
+const SOL_PAL={k:K,h:'#7a4a2b',s:'#f2c7a0',t:'#c43a35',d:'#7a1c22',o:'#f07a2a',b:'#5a3a24',m:'#c9ccd8',r:'#d8322f',q:'#8e1f24'};
+
+const SPRITES={
+ sol:{group:'hero',name:'Sphinx',role:'The elf hero',hp:5,anim:'frames',
+  bio:'A brave elf with pointy ears, a floppy red hat, and a matching red tunic. His round shield rides on his back. Sphinx walks in all 4 directions and swings a sword.',
+  pal:SOL_PAL, frames:SOL_FR.down, allFrames:SOL_FR},
+ gloop:{group:'enemies',name:'Gloop',role:'Slime',hp:2,anim:'squish',
+  bio:'Bounces toward you. Splits into 2 tiny Gloops when hit!',
+  pal:{k:K,g:'#5fd068',l:'#c6f7a8',d:'#2f8a4a',w:'#ffffff'},
+  frames:[[
+   "................","................","................","................",
+   "......kkkk......","....kkggggkk....","...kggggggllk...","..kgggggggglgk..",
+   "..kggggggggggk..",".kgggwkgggwkggk.",".kgggkkgggkkggk.",".kggggggggggggk.",
+   ".kgggggkkgggggk.",".kddggggggggddk.","..kkddddddddkk..","....kkkkkkkk...."]]},
+ flapper:{group:'enemies',name:'Flapper',role:'Cave bat',hp:1,anim:'frames',
+  bio:'Zig-zags through the air. Hard to hit, easy to beat.',
+  pal:{k:K,p:'#7a4fb0',y:'#ffe14d'},
+  frames:[
+   sym(["........","........","k.......","kk......","kpk.....","kppk..k.","kpppkkpk","kppppkpp","kppppkyp","kpkppkpp","k.kpkkpp","...k.kpp","......kp","......kk","........","........"]),
+   sym(["........","........","........","........","......k.",".....kpk","kkk..kyp","kppkkkpp","kppppppp",".kpppppp",".kpppkpp","..kpk.kp","...k..kk","........","........","........"])
+  ]},
+ rattlebones:{group:'enemies',name:'Rattlebones',role:'Skeleton guard',hp:4,anim:'bob',
+  bio:'Guards locked doors. Falls apart, then puts itself back together.',
+  pal:{k:K,w:'#e9e3cf',r:'#ff4b3a'},
+  frames:[sym(["........",".....kkk","....kwww","...kwwww","...kwkkw","...kwkrw","...kwwww","....kwkw",".....kkk","...kkwkw","..kwkkww","..kk.kwk","....kwww","....kwkk","....kwk.","...kkk.."])]},
+ sporecap:{group:'enemies',name:'Sporecap',role:'Mushroom',hp:3,anim:'bob',
+  bio:'Hides in grass. Puffs sleepy spores when you get close.',
+  pal:{k:K,r:'#e0443e',w:'#fff4e0',c:'#f2d7a6'},
+  frames:[sym(["........",".....kkk","...kkrrr","..krrrwr",".krwwrrr",".krwwrrr","krrrrrwr","krrrrrrr","kkkkkkkk","...kcccc","...kckcc","...kckcc","...kcccc","...kcccc","...kkkkk","........"])]},
+ cragheart:{group:'boss',name:'Cragheart',role:'Boss of the Hollow Deep',hp:16,anim:'core',
+  bio:'A stone giant with a burning heart. Smash the glowing core with your sword after it slams the ground and gets stuck!',
+  pal:{k:K,s:'#7d7a90',l:'#b4b1c6',d:'#4e4b63',r:'#ff5a2a',y:'#ffe066',o:'#ff9b2e'},
+  palB:{y:'#ff9b2e',o:'#ffe066',r:'#ffd23a'},
+  frames:[sym([
+   "................","................","..........kkkkkk",".........kssssss","........kslsssss","........kslsssss",
+   "........ksskkkks","........ksskryks","........ksskkkks","........ksssssss","........kdssskkk","...kssssskdddsss",
+   "..ksslsssskkkkkk",".ksslsssskddddoo",".kssssssskdddoyy",".kssssssskdddoyy",".ksslssssskdddoo",".kssssssskdddddd",
+   "..kssssskkdddddd","..kssssk.kdddddd","..kslssk.kdddddd",".ksssssk.kdddddd",".kslsssk.kdddddd",".ksssssk.kkddddd",
+   "..kkkkk..kssssk.",".........kslssk.",".........kssssk.","........ksssssk.","........ksssssk.","........kkkkkkk.",
+   "................","................"],16)]},
+ pip:{group:'helpers',name:'Pip',role:'Fairy friend',hp:0,anim:'float',
+  bio:'Follows you around and heals 3 hearts when you are about to lose.',
+  pal:{k:K,b:'#9fe8ff',y:'#ffe066',s:'#ffd9b8',g:'#62d39a'},
+  frames:[sym(["........","........",".bb.....","bbbb....","bbbb..kk","bbbbbkyy",".bbbkyss","..bbksks","...bksss","..bbbkgg",".bbbbkgg",".bbb.kgg","......kg","........","........","........"])]},
+ mo:{group:'helpers',name:'Mo',role:'Shopkeeper',hp:0,anim:'bob',
+  bio:'Sells bombs, keys, and potions. Always says "Come back soon!"',
+  pal:{k:K,m:'#9c2f45',s:'#f0c49a',h:'#6b3f22',o:'#e98a2e',w:'#fff7e6',b:'#3a4a8c'},
+  frames:[sym(["........","....kkkk","...kmmmm","...kmmmm",".kkkkkkk","...kssss","..ksskss","..ksssss","..kshhhh","...ksshh","..kkoooo",".kooowww",".ksoowww",".kkoowww","...kbbkb","...kkkk."])]},
+ ori:{group:'helpers',name:'Old Ori',role:'Wise sage',hp:0,anim:'bob',
+  bio:'Lives in a cave. Gives you a new power after every dungeon.',
+  pal:{k:K,u:'#4a5cc4',s:'#f0c49a',w:'#f4f1ff',y:'#ffd23a'},
+  frames:[sym(["........",".....kkk","....kuuu","...kuuuu","...kukss","...kusks","...kuwww","..kuuwww","..kuuwww",".kuuuuww",".kuuuuww",".kuyuuuw",".kuuuuuu",".kuuuuuu",".kkuuuuu","..kkkkkk"])]}
+};
+
+let scale=8, playing=true, tick=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce) playing=false;
+
+function draw(id){
+  const sp=SPRITES[id], c=document.getElementById('cv-'+id), x=c.getContext('2d');
+  const s=sp.group==='boss'?scale:scale;
+  const rows=sp.frames[0].length, cols=sp.frames[0][0].length;
+  const pad=2;
+  c.width=(cols)*s; c.height=(rows+pad)*s;
+  x.clearRect(0,0,c.width,c.height);
+  const f=tick%2;
+  let frame=sp.frames[sp.anim==='frames'?f:0], pal=sp.pal, dy=0, sx=1, sy=1;
+  if(sp.anim==='bob') dy=f;
+  if(sp.anim==='float') dy=f?0:2;
+  if(sp.anim==='core'&&f) pal=Object.assign({},sp.pal,sp.palB);
+  if(sp.anim==='squish'&&f){sy=0.85;sx=1.1;}
+  // shadow
+  x.fillStyle='rgba(0,0,0,.45)';
+  x.fillRect(cols*s*0.2,(rows+0.6)*s,cols*s*0.6,s);
+  x.save();
+  const baseY=(rows+1)*s;
+  x.translate(c.width/2,baseY); x.scale(sx,sy); x.translate(-c.width/2,-baseY);
+  frame.forEach((r,yy)=>{[...r].forEach((ch,xx)=>{
+    if(ch==='.'||!pal[ch])return; x.fillStyle=pal[ch];
+    x.fillRect(xx*s,(yy+dy+1)*s,s,s);});});
+  x.restore();
+  if(id==='pip'){ // sparkles
+    x.fillStyle='#fff7b0';
+    const pts=f?[[2,3],[13,6],[4,13]]:[[13,2],[2,9],[12,13]];
+    pts.forEach(([a,b])=>x.fillRect(a*s,b*s,s,s));
+  }
+}
+function drawAll(){Object.keys(SPRITES).forEach(draw);}
+
+function codeFor(id){
+  const sp=SPRITES[id];
+  if(sp.allFrames){
+    const dirs=['down','up','left','right'];
+    const fr=dirs.map(d=>`    ${d}: [\n`+sp.allFrames[d].map(f=>'      [\n'+f.map(r=>'        "'+r+'"').join(',\n')+'\n      ]').join(',\n')+'\n    ]').join(',\n');
+    return `// SPHINX the hero - pixel sprite with 4 directions, 2 walking frames each\n// Each letter is a color. "." means see-through.\nconst SPHINX = {\n  palette: ${JSON.stringify(sp.pal)},\n  frames: {\n${fr}\n  }\n};\n\n// Draw it: drawSprite(ctx, SPHINX.palette, SPHINX.frames.down[0], x, y, 4)\n// Swap between [0] and [1] while walking to make the legs move!\nfunction drawSprite(ctx, palette, rows, x, y, size){\n  rows.forEach((row, r) => {\n    [...row].forEach((ch, c) => {\n      if (ch === '.') return;\n      ctx.fillStyle = palette[ch];\n      ctx.fillRect(x + c*size, y + r*size, size, size);\n    });\n  });\n}\n`;
+  }
+  return `// ${sp.name} (${sp.role}) - pixel sprite\n// Each letter is a color. "." means see-through.\nconst ${id.toUpperCase()} = {\n  palette: ${JSON.stringify(sp.pal)},\n  frames: [\n${sp.frames.map(fr=>'    [\n'+fr.map(r=>'      "'+r+'"').join(',\n')+'\n    ]').join(',\n')}\n  ]\n};\n\n// Draw it: drawSprite(ctx, ${id.toUpperCase()}, 0, x, y, 4)\nfunction drawSprite(ctx, sp, frame, x, y, size){\n  sp.frames[frame].forEach((row, r) => {\n    [...row].forEach((ch, c) => {\n      if (ch === '.') return;\n      ctx.fillStyle = sp.palette[ch];\n      ctx.fillRect(x + c*size, y + r*size, size, size);\n    });\n  });\n}\n`;
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,1500);}
+function copy(id){
+  const txt=codeFor(id);
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Copied '+SPRITES[id].name+'!'),()=>fallback(txt));}catch(e){fallback(txt);}
+}
+function fallback(txt){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied!');}catch(e){toast('Select and copy the code');}ta.remove();}
+
+function hearts(n){if(!n)return '';const full=Math.min(n,8);return '♥'.repeat(full)+(n>8?' ×'+n:'');}
+function card(id){
+  const sp=SPRITES[id];
+  return `<div class="niche"><canvas id="cv-${id}" aria-label="${sp.name} sprite"></canvas></div>
+   <div><p class="role">${sp.role}</p><p class="name">${sp.name}</p></div>
+   ${sp.hp?`<p class="hp" aria-label="${sp.hp} hit points">${hearts(sp.hp)}</p>`:''}
+   <p class="bio">${sp.bio}</p>
+   <button type="button" data-copy="${id}">Copy sprite code</button>`;
+}
+Object.keys(SPRITES).forEach(id=>{
+  const sp=SPRITES[id], el=document.createElement('div');
+  if(sp.group==='boss'||sp.group==='hero'){
+    el.className='card boss';
+    el.innerHTML=`<div class="niche"><canvas id="cv-${id}" aria-label="${sp.name} sprite"></canvas></div>
+     <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><p class="role">${sp.role}</p><p class="name">${sp.name}</p>
+     <p class="hp">${hearts(sp.hp)}</p><p class="bio">${sp.bio}</p>
+     ${sp.allFrames?'<p class="role" style="color:var(--muted)">All 8 walking frames</p><div style="overflow-x:auto"><canvas id="sheet-sol" aria-label="Sphinx sprite sheet"></canvas></div>':''}
+     <button type="button" data-copy="${id}">Copy sprite code</button></div>`;
+  } else { el.className='card'; el.innerHTML=card(id); }
+  document.getElementById(sp.group).appendChild(el);
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy);});
+
+const animBtn=document.getElementById('animBtn');
+animBtn.textContent=playing?'Pause animation':'Play animation';
+animBtn.onclick=()=>{playing=!playing;animBtn.textContent=playing?'Pause animation':'Play animation';};
+const sizeBtn=document.getElementById('sizeBtn');
+sizeBtn.onclick=()=>{scale=scale===8?12:8;sizeBtn.textContent=scale===8?'Bigger pixels':'Smaller pixels';drawAll();};
+
+function paint(ctx,rows,pal,x,y,s){rows.forEach((r,yy)=>{[...r].forEach((ch,xx)=>{if(ch==='.'||!pal[ch])return;ctx.fillStyle=pal[ch];ctx.fillRect(Math.round(x+xx*s),Math.round(y+yy*s),s,s);});});}
+function drawSheet(){
+  const c=document.getElementById('sheet-sol'); if(!c)return;
+  const s=4, x=c.getContext('2d'); c.width=8*17*s; c.height=17*s; x.clearRect(0,0,c.width,c.height);
+  let i=0; ['down','up','left','right'].forEach(d=>SOL_FR[d].forEach(f=>{paint(x,f,SOL_PAL,i*17*s,s,s);i++;}));
+}
+const _drawAll=drawAll; drawAll=function(){_drawAll();drawSheet();};
+
+// ---------- practice room ----------
+(function(){
+  const c=document.getElementById('room'), x=c.getContext('2d');
+  const W=240,H=160,T=16;
+  const keys={up:false,down:false,left:false,right:false};
+  const p={x:112,y:72,dir:'down',step:0,walkT:0,atk:0};
+  const g={x:48,y:40,dx:.5,dy:0,t:0,dead:0};
+  let bops=0, puffs=[];
+  // sword pixels per direction: [x,y,color] in sprite pixels
+  const SW={right:[],down:[]};
+  for(let i=14;i<=21;i++){SW.right.push([i,8,'k'],[i,9,'m'],[i,10,'k']);}
+  SW.right.push([22,9,'k'],[13,8,'y'],[13,9,'y'],[13,10,'y'],[12,9,'b']);
+  for(let i=15;i<=22;i++){SW.down.push([9,i,'k'],[10,i,'m'],[11,i,'k']);}
+  SW.down.push([10,23,'k'],[9,14,'y'],[10,14,'y'],[11,14,'y'],[10,13,'b']);
+  SW.left=SW.right.map(([a,b,cl])=>[15-a,b,cl]);
+  SW.up=SW.down.map(([a,b,cl])=>[15-a,15-b,cl]);
+  const SWPAL={k:K,m:'#e8edf6',y:'#ffd23a',b:'#5a3a24'};
+
+  function swordBox(){
+    const pts=SW[p.dir];let x0=99,y0=99,x1=-99,y1=-99;
+    pts.forEach(([a,b])=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);});
+    return {x:p.x+x0,y:p.y+y0,w:x1-x0+1,h:y1-y0+1};
+  }
+  const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+  function attack(){if(!p.atk)p.atk=14;}
+
+  function update(){
+    let mx=(keys.right?1:0)-(keys.left?1:0), my=(keys.down?1:0)-(keys.up?1:0);
+    if(p.atk){p.atk--;mx=0;my=0;}
+    if(mx||my){
+      if(mx>0)p.dir='right';else if(mx<0)p.dir='left';else if(my>0)p.dir='down';else p.dir='up';
+      const sp=1.4;
+      p.x=Math.max(T,Math.min(W-T*2,p.x+mx*sp));
+      p.y=Math.max(T-4,Math.min(H-T*2,p.y+my*sp));
+      if(++p.walkT>9){p.walkT=0;p.step^=1;}
+    } else p.step=0;
+    // gloop
+    if(g.dead){if(--g.dead===0){g.x=T+Math.random()*(W-T*3);g.y=T+Math.random()*(H-T*3);}}
+    else{
+      if(++g.t>70){g.t=0;const a=Math.floor(Math.random()*4);g.dx=[.5,-.5,0,0][a];g.dy=[0,0,.5,-.5][a];}
+      g.x+=g.dx;g.y+=g.dy;
+      if(g.x<T||g.x>W-T*2)g.dx*=-1; if(g.y<T||g.y>H-T*2)g.dy*=-1;
+      g.x=Math.max(T,Math.min(W-T*2,g.x));g.y=Math.max(T,Math.min(H-T*2,g.y));
+      if(p.atk>4&&hit(swordBox(),{x:g.x+2,y:g.y+5,w:12,h:10})){
+        g.dead=60;bops++;
+        for(let i=0;i<14;i++)puffs.push({x:g.x+8,y:g.y+10,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,l:24});
+        document.getElementById('score').textContent='Gloops bopped: '+bops+(bops>=5?'  You are a real hero!':'');
+      }
+    }
+    puffs.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.l--;});puffs=puffs.filter(q=>q.l>0);
+  }
+
+  function room(){
+    for(let ty=0;ty<H/T;ty++)for(let tx=0;tx<W/T;tx++){
+      const wall=tx===0||ty===0||tx===W/T-1||ty===H/T-1;
+      x.fillStyle=wall?'#3a3550':((tx+ty)%2?'#24202f':'#2a2537');
+      x.fillRect(tx*T,ty*T,T,T);
+      x.fillStyle=wall?'#4c4668':'#1c1926';
+      if(wall){x.fillRect(tx*T,ty*T,T,2);x.fillRect(tx*T,ty*T+8,T,1);}
+      else x.fillRect(tx*T,ty*T,1,1);
+    }
+    // torches
+    [[3,0],[11,0]].forEach(([tx,ty])=>{x.fillStyle='#5a3a24';x.fillRect(tx*T+6,ty*T+6,4,8);x.fillStyle=(Math.floor(Date.now()/150)%2)?'#ffd23a':'#f07a2a';x.fillRect(tx*T+5,ty*T+2,6,5);});
+  }
+
+  function render(){
+    room();
+    // gloop
+    if(!g.dead){
+      const sp=SPRITES.gloop;x.fillStyle='rgba(0,0,0,.4)';x.fillRect(g.x+3,g.y+15,10,2);
+      paint(x,sp.frames[0],sp.pal,g.x,g.y+(Math.floor(Date.now()/300)%2),1);
+    }
+    puffs.forEach(q=>{x.fillStyle=q.l>12?'#c6f7a8':'#5fd068';x.fillRect(q.x,q.y,2,2);});
+    // hero
+    x.fillStyle='rgba(0,0,0,.4)';x.fillRect(p.x+4,p.y+15,8,2);
+    const drawSword=()=>{if(p.atk)SW[p.dir].forEach(([a,b,cl])=>{x.fillStyle=SWPAL[cl];x.fillRect(Math.round(p.x+a),Math.round(p.y+b),1,1);});};
+    if(p.dir==='up')drawSword();
+    paint(x,SOL_FR[p.dir][p.atk?1:p.step],SOL_PAL,p.x,p.y,1);
+    if(p.dir!=='up')drawSword();
+  }
+
+  function loop(){update();render();requestAnimationFrame(loop);}
+  const map={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+  addEventListener('keydown',e=>{
+    if(map[e.code]){keys[map[e.code]]=true;e.preventDefault();}
+    if(e.code==='Space'||e.code==='KeyJ'){attack();e.preventDefault();}
+  });
+  addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=false;});
+  document.querySelectorAll('.pad button').forEach(b=>{
+    const k=b.dataset.k;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='atk')attack();else keys[k]=true;});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(k!=='atk')keys[k]=false;}));
+  });
+  loop();
+})();
+
+drawAll();
+setInterval(()=>{if(playing){tick++;drawAll();}},420);
+</script>
+
+</body></html>

@@ -1,0 +1,211 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Straw Hat Crew List</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+/* Layout: one weathered treasure-map sheet, a search bar like a compass line, crew names marked on the map with red X's */
+:root {
+  --paper: #ecd9a8;
+  --paper-dark: #d9bf82;
+  --ink: #3b2614;
+  --ink-soft: #6e5232;
+  --red: #b0281c;
+  --sea: #2f5d6e;
+  --display: "Pirata One", "Georgia", serif;
+  --body: "IM Fell English", "Georgia", "Times New Roman", serif;
+  color-scheme: light;
+}
+html, body { min-height: 100%; }
+body {
+  background: var(--sea);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 18px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 40px;
+}
+.map {
+  max-width: 760px;
+  margin: 0 auto;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.35), transparent 50%),
+    radial-gradient(ellipse at 85% 90%, var(--paper-dark), transparent 60%),
+    var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 0 60px rgba(110,82,50,.45);
+  padding: 28px clamp(16px, 5vw, 44px) 36px;
+  position: relative;
+}
+header { text-align: center; display: grid; gap: 4px; }
+h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  line-height: 1;
+  margin: 0;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.sub { margin: 0; font-style: italic; color: var(--ink-soft); }
+.search {
+  margin: 24px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px dashed var(--ink);
+  padding-bottom: 6px;
+}
+.search label { font-family: var(--display); font-size: 1.4rem; color: var(--red); }
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  font: inherit;
+  font-size: 1.2rem;
+  color: var(--ink);
+  padding: 6px 2px;
+}
+.search input::placeholder { color: var(--ink-soft); font-style: italic; }
+.search input:focus { outline: none; }
+.search:focus-within { border-bottom-color: var(--red); }
+.clear {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  font: inherit;
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.clear:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.count { margin: 0 0 16px; color: var(--ink-soft); font-style: italic; font-size: .95rem; }
+ol.crew {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.crew li {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 4px 12px;
+  align-items: start;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(59,38,20,.25);
+}
+.x {
+  font-family: var(--display);
+  color: var(--red);
+  font-size: 2rem;
+  line-height: 1;
+  text-align: center;
+  grid-row: span 2;
+}
+.name {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  line-height: 1.05;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+.job {
+  font-family: var(--body);
+  font-size: .9rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--sea);
+}
+.fact { margin: 0; min-width: 0; color: var(--ink); }
+mark { background: rgba(176,40,28,.25); color: inherit; border-radius: 2px; }
+.empty {
+  text-align: center;
+  padding: 30px 10px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.empty b { font-family: var(--display); font-style: normal; font-size: 1.6rem; color: var(--red); display: block; }
+footer { margin-top: 24px; text-align: center; font-size: .9rem; color: var(--ink-soft); font-style: italic; }
+@media (max-width: 420px) {
+  .crew li { grid-template-columns: 28px 1fr; }
+  .name { font-size: 1.45rem; }
+}
+</style>
+
+<main class="map">
+  <header>
+    <h1>The Straw Hat Crew</h1>
+    <p class="sub">A captain's list of every crew member</p>
+  </header>
+
+  <div class="search">
+    <label for="find">Find</label>
+    <input id="find" type="search" placeholder="Type a name or a job…" autocomplete="off">
+    <button class="clear" id="clear" type="button" hidden>Clear</button>
+  </div>
+  <p class="count" id="count"></p>
+
+  <ol class="crew" id="crew"></ol>
+  <div class="empty" id="empty" hidden><b>No treasure here!</b>Nobody on the crew matches that. Try another name.</div>
+
+  <footer>Made by Kaian · fan list, not official</footer>
+</main>
+
+<script>
+const crew = [
+  { name: "Monkey D. Luffy", job: "Captain", fact: "His body stretches like rubber, and he wants to be King of the Pirates." },
+  { name: "Roronoa Zoro", job: "Swordsman", fact: "He fights with three swords and gets lost all the time." },
+  { name: "Nami", job: "Navigator", fact: "She can draw maps and read the weather better than anyone." },
+  { name: "Usopp", job: "Sniper", fact: "He tells huge tall tales and never misses a shot with his slingshot." },
+  { name: "Sanji", job: "Cook", fact: "He fights only with kicks so his hands stay safe for cooking." },
+  { name: "Tony Tony Chopper", job: "Doctor", fact: "A reindeer who ate a Devil Fruit and can change shape." },
+  { name: "Nico Robin", job: "Archaeologist", fact: "She can read ancient stones that almost nobody else can." },
+  { name: "Franky", job: "Shipwright", fact: "A cyborg who built the crew's ship, the Thousand Sunny." },
+  { name: "Brook", job: "Musician", fact: "A skeleton who plays the violin and loves bad jokes." },
+  { name: "Jinbe", job: "Helmsman", fact: "A fish-man who steers the ship and is a karate master." }
+];
+
+const list = document.getElementById("crew");
+const find = document.getElementById("find");
+const clearBtn = document.getElementById("clear");
+const count = document.getElementById("count");
+const empty = document.getElementById("empty");
+
+function escapeHTML(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function highlight(text, q) {
+  const safe = escapeHTML(text);
+  if (!q) return safe;
+  const i = text.toLowerCase().indexOf(q);
+  if (i < 0) return safe;
+  return escapeHTML(text.slice(0, i)) + "<mark>" + escapeHTML(text.slice(i, i + q.length)) + "</mark>" + escapeHTML(text.slice(i + q.length));
+}
+
+function show() {
+  const q = find.value.trim().toLowerCase();
+  const hits = crew.filter(m => !q || m.name.toLowerCase().includes(q) || m.job.toLowerCase().includes(q));
+  list.innerHTML = hits.map(m => `
+    <li>
+      <span class="x" aria-hidden="true">X</span>
+      <h2 class="name">${highlight(m.name, q)} <span class="job">${highlight(m.job, q)}</span></h2>
+      <p class="fact">${escapeHTML(m.fact)}</p>
+    </li>`).join("");
+  empty.hidden = hits.length > 0;
+  clearBtn.hidden = !q;
+  count.textContent = q
+    ? `Found ${hits.length} of ${crew.length} crew members`
+    : `${crew.length} crew members on board`;
+}
+
+find.addEventListener("input", show);
+clearBtn.addEventListener("click", () => { find.value = ""; show(); find.focus(); });
+show();
+</script>
+
+</body></html>
