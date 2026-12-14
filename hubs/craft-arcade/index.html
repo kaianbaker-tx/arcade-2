@@ -1,0 +1,470 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Craft Arcade</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: sunny pixel sky, title on a grass ledge, games as dirt-and-grass blocks on the ground */
+:root {
+  --sky-top: #6fb8ff;
+  --sky-low: #bfe3ff;
+  --grass: #5cb83a;
+  --grass-dark: #3f8a26;
+  --dirt: #8b5a35;
+  --dirt-dark: #6b4226;
+  --stone: #7b7f87;
+  --ink: #1f1a14;
+  --cream: #fff8e6;
+  --gold: #ffd23f;
+  --display: 'Silkscreen', 'Courier New', monospace;
+  --body: 'Pixelify Sans', 'Trebuchet MS', sans-serif;
+  color-scheme: light;
+}
+html, body { min-height: 100%; }
+body {
+  background: linear-gradient(var(--sky-top), var(--sky-low) 70%);
+  background-color: var(--sky-low);
+  color: var(--ink);
+  font-family: var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 0;
+  overflow-x: hidden;
+}
+#clouds { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; z-index: 0; }
+.wrap { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+
+header { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.sun { width: 56px; height: 56px; background: var(--gold); box-shadow: 0 0 0 6px #ffe680; align-self: flex-end; margin-right: 4%; }
+h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2rem, 8.5vw, 4.6rem);
+  line-height: 1.05;
+  margin: 0;
+  color: var(--cream);
+  text-wrap: balance;
+  text-shadow: 4px 4px 0 var(--dirt-dark), 8px 8px 0 #00000033;
+  letter-spacing: 0.02em;
+}
+.by {
+  font-family: var(--display);
+  font-size: clamp(1rem, 3.6vw, 1.5rem);
+  background: var(--grass);
+  color: var(--cream);
+  padding: 6px 14px;
+  box-shadow: 0 4px 0 var(--grass-dark);
+  letter-spacing: 0.08em;
+}
+.tip { font-size: 1.05rem; color: #24456b; margin: 0; }
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--cream);
+  background:
+    repeating-conic-gradient(var(--dirt) 0 25%, var(--dirt-dark) 0 50%) 0 0 / 16px 16px;
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 #00000040;
+  transition: transform 0.12s steps(2), box-shadow 0.12s steps(2);
+}
+.block::before {
+  content: "";
+  display: block;
+  height: 22px;
+  background:
+    linear-gradient(90deg, var(--grass) 0 50%, var(--grass-dark) 0) 0 0 / 16px 100%;
+  border-bottom: 4px solid var(--grass-dark);
+}
+.block:hover, .block:focus-visible {
+  transform: translate(-3px, -6px);
+  box-shadow: 9px 12px 0 #00000040;
+  outline: none;
+}
+.block:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+.block:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #00000040; }
+.inner { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+.pic {
+  aspect-ratio: 4 / 3;
+  max-width: 100%;
+  background: var(--sky-low);
+  border: 4px solid var(--ink);
+  display: grid;
+  place-items: center;
+}
+.pic canvas { width: 46%; image-rendering: pixelated; }
+.block h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+.play {
+  align-self: flex-start;
+  font-family: var(--display);
+  font-size: 0.85rem;
+  background: var(--stone);
+  border: 3px solid var(--ink);
+  padding: 4px 10px;
+  color: var(--cream);
+  letter-spacing: 0.06em;
+}
+.block:hover .play, .block:focus-visible .play { background: var(--gold); color: var(--ink); }
+
+.bits { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.bit { position: absolute; width: 8px; height: 8px; }
+
+.ground {
+  position: relative; z-index: 1;
+  margin-top: 56px;
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+}
+.ground .top { height: 20px; background: linear-gradient(90deg, var(--grass) 0 50%, var(--grass-dark) 0) 0 0 / 20px 100%; }
+.ground .dirt {
+  background: repeating-conic-gradient(var(--dirt) 0 25%, var(--dirt-dark) 0 50%) 0 0 / 20px 20px;
+  padding: 22px max(16px, env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  text-align: center;
+  font-family: var(--display);
+  color: var(--cream);
+  text-shadow: 2px 2px 0 var(--ink);
+  letter-spacing: 0.1em;
+}
+.sound {
+  font-family: var(--display);
+  font-size: 0.8rem;
+  background: var(--cream);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.sound:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .block { transition: none; }
+}
+</style>
+
+<canvas id="clouds" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="sun" aria-hidden="true"></div>
+    <h1>Craft Arcade</h1>
+    <div class="by">by Naiak Games</div>
+    <p class="tip">Pick a block. Break it open. Play!</p>
+    <button class="sound" id="soundBtn" type="button" aria-pressed="true">Sound: ON</button>
+  </header>
+
+  <main class="games">
+    <!-- To add a game: copy one block, change the link, name and picture. -->
+    <a class="block" href="https://claude.ai/code/artifact/dd5574d4-9891-490b-b0d0-1c2c001fa6fc" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-pic="grass" width="12" height="12" aria-label="Grass block"></canvas></div>
+        <h2>Pollycraft</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="https://claude.ai/code/artifact/e766ee97-1577-4707-a622-177ab62e0cb0" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-pic="cubert" width="12" height="12" aria-label="Cubert the cube"></canvas></div>
+        <h2>Cubert's Block Drop</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="https://claude.ai/code/artifact/ac5af85b-0446-4841-9429-82f01a62fce0" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-pic="gold" width="12" height="12" aria-label="Gold ore block"></canvas></div>
+        <h2>Cave Cash</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/blobby-kraft/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-pic="bobby" width="12" height="12" aria-label="Bobby the blue slime"></canvas></div>
+        <h2>Blobby Kraft</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/ore-tapper/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="ore-tapper" width="12" height="12" aria-label="Ore Tapper picture"></canvas></div>
+        <h2>Ore Tapper</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/sky-stacker/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="sky-stacker" width="12" height="12" aria-label="Sky Stacker picture"></canvas></div>
+        <h2>Sky Stacker</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/lava-leap/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="lava-leap" width="12" height="12" aria-label="Lava Leap picture"></canvas></div>
+        <h2>Lava Leap</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/pickaxe-power/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="pickaxe-power" width="12" height="12" aria-label="Pickaxe Power picture"></canvas></div>
+        <h2>Pickaxe Power</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/cave-flap/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="cave-flap" width="12" height="12" aria-label="Cave Flap picture"></canvas></div>
+        <h2>Cave Flap</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/wool-catch/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="wool-catch" width="12" height="12" aria-label="Wool Catch picture"></canvas></div>
+        <h2>Wool Catch</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/bullseye-bow/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="bullseye-bow" width="12" height="12" aria-label="Bullseye Bow picture"></canvas></div>
+        <h2>Bullseye Bow</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/boom-dig/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="boom-dig" width="12" height="12" aria-label="Boom Dig picture"></canvas></div>
+        <h2>Boom Dig</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/vine-snake/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="vine-snake" width="12" height="12" aria-label="Vine Snake picture"></canvas></div>
+        <h2>Vine Snake</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/block-memory/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="block-memory" width="12" height="12" aria-label="Block Memory picture"></canvas></div>
+        <h2>Block Memory</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/night-guard/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="night-guard" width="12" height="12" aria-label="Night Guard picture"></canvas></div>
+        <h2>Night Guard</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/fishing-hole/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="fishing-hole" width="12" height="12" aria-label="Fishing Hole picture"></canvas></div>
+        <h2>Fishing Hole</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/rail-rush/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="rail-rush" width="12" height="12" aria-label="Rail Rush picture"></canvas></div>
+        <h2>Rail Rush</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/ore-crush/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="ore-crush" width="12" height="12" aria-label="Ore Crush picture"></canvas></div>
+        <h2>Ore Crush</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/plank-bridge/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="plank-bridge" width="12" height="12" aria-label="Plank Bridge picture"></canvas></div>
+        <h2>Plank Bridge</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/torch-maze/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="torch-maze" width="12" height="12" aria-label="Torch Maze picture"></canvas></div>
+        <h2>Torch Maze</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/wool-echo/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="wool-echo" width="12" height="12" aria-label="Wool Echo picture"></canvas></div>
+        <h2>Wool Echo</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/leaf-leap/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="leaf-leap" width="12" height="12" aria-label="Leaf Leap picture"></canvas></div>
+        <h2>Leaf Leap</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/gravel-dodge/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="gravel-dodge" width="12" height="12" aria-label="Gravel Dodge picture"></canvas></div>
+        <h2>Gravel Dodge</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+    <a class="block" href="../../games/ore-breaker/" target="_blank" rel="noopener">
+      <div class="inner">
+        <div class="pic"><canvas data-icon="ore-breaker" width="12" height="12" aria-label="Ore Breaker picture"></canvas></div>
+        <h2>Ore Breaker</h2>
+        <span class="play">Play &#9654;</span>
+      </div>
+    </a>
+  </main>
+</div>
+
+<footer class="ground">
+  <div class="top"></div>
+  <div class="dirt">24 games &middot; more blocks coming</div>
+</footer>
+
+<div class="bits" id="bits" aria-hidden="true"></div>
+
+<script>
+(() => {
+  // --- Pixel pictures for each game ---
+  const pics = {
+    grass: { map: [
+      "GGGGGGGGGGGG","GgGGgGGGgGGg","gGgGGgGgGgGG","DgDDgDDgDDgD","DDDdDDDDdDDD","DdDDDDdDDDDd",
+      "DDDDdDDDDDdD","DDdDDDDdDDDD","dDDDDdDDDdDD","DDDdDDDDDDDd","DdDDDDdDDdDD","DDDDdDDDDDDD"],
+      pal: { G:'#5cb83a', g:'#3f8a26', D:'#8b5a35', d:'#6b4226' } },
+    cubert: { map: [
+      "KKKKKKKKKKKK","KBBBBBBBBBBK","KBLLBBBBBBBK","KBLBBBBBBBBK","KBBWWBBWWBBK","KBBWKBBWKBBK",
+      "KBBBBBBBBBBK","KBBBBBBBBBBK","KBBKBBBBKBBK","KBBBKKKKBBBK","KBBBBBBBBBBK","KKKKKKKKKKKK"],
+      pal: { K:'#1f1a14', B:'#4aa3ff', L:'#bfe3ff', W:'#ffffff' } },
+    bobby: { map: [
+      "............","....KKKK....","..KKBBBBKK..",".KBWLBBBBBK.",".KWLBBBBBBK.","KBLWWBBWWBBK",
+      "KBBWKBBWKBBK","KBBBBBBBBBBK","KBPBBKKBBPBK","KBBBBBBBBBBK","KKBBBBBBBBKK","KKKKKKKKKKKK"],
+      pal: { K:'#1f4fae', B:'#3f9bff', L:'#8fd0ff', W:'#ffffff', P:'#ff9aa8' } },
+    gold: { map: [
+      "SSsSSSSsSSSS","SYYSSsSSSsSS","SYySSSSYYSSS","SSSSsSSYySSs","SsSSSSSSSSSS","SSSYYSsSSSSS",
+      "SSSYySSSSYYS","sSSSSSSSSYyS","SSSSSsSSSSSS","SYYSSSSYYSsS","SYySSSSYySSS","SSSSsSSSSSSS"],
+      pal: { S:'#7b7f87', s:'#5f636b', Y:'#ffd23f', y:'#c99a1a' } }
+  };
+  document.querySelectorAll('canvas[data-pic]').forEach(c => {
+    const p = pics[c.dataset.pic]; const x = c.getContext('2d');
+    p.map.forEach((row, j) => [...row].forEach((ch, i) => {
+      if (p.pal[ch]) { x.fillStyle = p.pal[ch]; x.fillRect(i, j, 1, 1); }
+    }));
+  });
+
+  // --- Pictures for the mini-game pack ---
+  const R=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  const icons={
+    'ore-tapper':g=>{R(g,'#7b7f87',0,0,12,12);R(g,'#1f1a14',2,2,8,8);R(g,'#4ee6e0',4,4,4,4);R(g,'#c8fffb',4,4,1,1);},
+    'sky-stacker':g=>{R(g,'#5cb83a',2,10,8,2);R(g,'#c8955a',3,8,7,2);R(g,'#9a9aa2',3,6,6,2);R(g,'#ffd23f',4,4,5,2);R(g,'#4ee6e0',4,2,4,2);},
+    'lava-leap':g=>{R(g,'#3a3a40',0,8,4,4);R(g,'#3a3a40',8,8,4,4);R(g,'#ff7a1a',4,9,4,3);R(g,'#ffd23f',5,9,2,1);R(g,'#3f9bff',4,2,4,4);R(g,'#ffffff',5,3,1,1);},
+    'pickaxe-power':g=>{R(g,'#8e6234',2,9,2,2);R(g,'#8e6234',4,7,2,2);R(g,'#8e6234',6,5,2,2);R(g,'#4ee6e0',4,1,6,2);R(g,'#4ee6e0',8,3,2,4);},
+    'cave-flap':g=>{R(g,'#4a3624',4,4,4,4);R(g,'#2e2016',0,3,4,3);R(g,'#2e2016',8,3,4,3);R(g,'#ff5a5a',5,5,1,1);R(g,'#ff5a5a',7,5,1,1);R(g,'#7b7f87',0,10,12,2);},
+    'wool-catch':g=>{R(g,'#c8343a',2,0,3,3);R(g,'#f0c43a',7,2,3,3);R(g,'#3a4fc8',4,5,3,3);R(g,'#7a7a82',1,9,10,3);R(g,'#2a2a30',2,9,8,1);},
+    'bullseye-bow':g=>{R(g,'#f4efe6',4,1,4,10);R(g,'#d8323a',4,3,4,6);R(g,'#f4efe6',4,5,4,2);R(g,'#ffd23f',5,5,2,2);R(g,'#8e6234',0,6,4,1);},
+    'boom-dig':g=>{R(g,'#5cb83a',0,0,12,12);R(g,'#6e4626',0,6,6,6);R(g,'#5aa8ff',2,8,2,2);R(g,'#d8323a',7,1,4,4);R(g,'#f4efe6',7,2,4,2);},
+    'vine-snake':g=>{R(g,'#3f8f2e',1,8,8,2);R(g,'#3f8f2e',7,3,2,6);R(g,'#3f8f2e',7,3,4,2);R(g,'#ffffff',9,3,1,1);R(g,'#e0302a',2,2,3,3);},
+    'block-memory':g=>{R(g,'#7b7f87',0,0,5,5);R(g,'#7b7f87',7,7,5,5);R(g,'#4ee6e0',7,0,5,5);R(g,'#4ee6e0',0,7,5,5);R(g,'#fff8e6',2,2,1,1);R(g,'#fff8e6',9,9,1,1);},
+    'night-guard':g=>{R(g,'#c8955a',3,6,6,6);R(g,'#7d5733',2,4,8,2);R(g,'#7d5733',4,2,4,2);R(g,'#ffd27a',4,7,1,1);R(g,'#3a2414',6,9,2,3);R(g,'#5a9a3a',0,0,3,3);R(g,'#5a9a3a',9,0,3,3);},
+    'fishing-hole':g=>{R(g,'#2f6fd8',0,6,12,6);R(g,'#d8584a',3,8,5,2);R(g,'#8e3a2e',8,7,2,4);R(g,'#e0302a',6,4,2,1);R(g,'#ffffff',6,5,2,1);},
+    'rail-rush':g=>{R(g,'#8a817c',0,0,12,12);R(g,'#9a9aa2',2,0,1,12);R(g,'#9a9aa2',9,0,1,12);R(g,'#3a3a40',2,6,8,6);R(g,'#3f9bff',4,4,4,3);},
+    'ore-crush':g=>{R(g,'#4ee6e0',0,0,4,4);R(g,'#4ee6e0',4,0,4,4);R(g,'#4ee6e0',8,0,4,4);R(g,'#ffd23f',0,4,4,4);R(g,'#2fd66a',4,4,4,4);R(g,'#e0242a',8,4,4,4);R(g,'#9b5de5',0,8,4,4);R(g,'#2a4fd8',4,8,4,4);R(g,'#ffd23f',8,8,4,4);},
+    'plank-bridge':g=>{R(g,'#7b7f87',0,6,3,6);R(g,'#7b7f87',9,6,3,6);R(g,'#5cb83a',0,6,3,1);R(g,'#5cb83a',9,6,3,1);R(g,'#c8955a',3,5,6,1);R(g,'#2f6fd8',3,10,6,2);},
+    'torch-maze':g=>{R(g,'#14110f',0,0,12,12);R(g,'#7b7f87',0,0,12,1);R(g,'#7b7f87',0,0,1,12);R(g,'#7b7f87',3,3,6,1);R(g,'#7b7f87',3,3,1,6);R(g,'#ffd23f',9,9,2,2);R(g,'#ff8a3a',5,6,2,3);R(g,'#ffd23f',5,5,2,1);},
+    'wool-echo':g=>{R(g,'#c8343a',0,0,6,6);R(g,'#3a4fc8',6,0,6,6);R(g,'#f0c43a',0,6,6,6);R(g,'#5ea832',6,6,6,6);R(g,'#ffffff',1,1,4,4);R(g,'#ff8a8a',2,2,2,2);},
+    'leaf-leap':g=>{R(g,'#3f8f2e',0,10,5,2);R(g,'#3f8f2e',7,6,5,2);R(g,'#5cc83a',1,2,4,2);R(g,'#3f9bff',8,2,3,3);R(g,'#ffffff',9,3,1,1);},
+    'gravel-dodge':g=>{R(g,'#8a817c',1,0,3,3);R(g,'#3a3a40',7,1,4,2);R(g,'#3a3a40',8,3,2,2);R(g,'#7b7f87',0,10,12,2);R(g,'#3f9bff',4,6,4,4);R(g,'#ffffff',5,7,1,1);},
+    'ore-breaker':g=>{R(g,'#4ee6e0',0,0,4,2);R(g,'#4ee6e0',4,0,4,2);R(g,'#ffd23f',8,0,4,2);R(g,'#ffd23f',0,2,4,2);R(g,'#d8a882',8,2,4,2);R(g,'#f4f8ff',6,6,2,2);R(g,'#c8955a',3,10,6,2);}
+  };
+  document.querySelectorAll('canvas[data-icon]').forEach(c=>{const f=icons[c.dataset.icon];if(f)f(c.getContext('2d'));});
+
+  // --- Drifting blocky clouds ---
+  const cv = document.getElementById('clouds'); const cx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, clouds = [];
+  function size() {
+    W = cv.width = Math.ceil(innerWidth / 8); H = cv.height = Math.ceil(innerHeight / 8);
+    if (!clouds.length) for (let i = 0; i < 5; i++) clouds.push({ x: Math.random() * W, y: 3 + Math.random() * H * 0.45, w: 8 + Math.random() * 10, s: 0.02 + Math.random() * 0.03 });
+  }
+  function draw() {
+    cx.clearRect(0, 0, W, H);
+    clouds.forEach(c => {
+      cx.fillStyle = '#ffffff';
+      cx.fillRect(Math.round(c.x), Math.round(c.y), Math.round(c.w), 3);
+      cx.fillRect(Math.round(c.x + 2), Math.round(c.y - 2), Math.round(c.w * 0.5), 2);
+      if (!still) { c.x += c.s; if (c.x > W) c.x = -c.w; }
+    });
+    if (!still) requestAnimationFrame(draw);
+  }
+  size(); draw(); addEventListener('resize', () => { size(); if (still) draw(); });
+
+  // --- Block-break sound + pixel bits ---
+  let on = true, ac;
+  const btn = document.getElementById('soundBtn');
+  btn.addEventListener('click', () => {
+    on = !on; btn.textContent = 'Sound: ' + (on ? 'ON' : 'OFF'); btn.setAttribute('aria-pressed', on);
+  });
+  function crunch() {
+    if (!on) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const len = ac.sampleRate * 0.15, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+      src.connect(f).connect(ac.destination); src.start();
+    } catch (e) {}
+  }
+  function hop() {
+    if (!on) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(330, ac.currentTime); o.frequency.setValueAtTime(495, ac.currentTime + 0.05);
+      g.gain.setValueAtTime(0.05, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.12);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.12);
+    } catch (e) {}
+  }
+  const bits = document.getElementById('bits');
+  function burst(el) {
+    if (still) return;
+    const r = el.getBoundingClientRect(), cols = ['#5cb83a', '#8b5a35', '#6b4226', '#3f8a26'];
+    for (let i = 0; i < 14; i++) {
+      const b = document.createElement('div'); b.className = 'bit';
+      b.style.background = cols[i % 4];
+      b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + r.height / 3) + 'px';
+      bits.appendChild(b);
+      const dx = (Math.random() - 0.5) * 220, dy = -60 - Math.random() * 120;
+      b.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dx}px,${dy + 260}px)`, opacity: 0 }],
+        { duration: 600, easing: 'cubic-bezier(.3,.6,.6,1)' }).onfinish = () => b.remove();
+    }
+  }
+  document.querySelectorAll('.block').forEach(a => {
+    a.addEventListener('mouseenter', hop);
+    a.addEventListener('click', () => { crunch(); burst(a); });
+  });
+})();
+</script>
+
+</body></html>

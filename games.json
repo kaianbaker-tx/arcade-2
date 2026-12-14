@@ -1,6 +1,20 @@
 {
   "games": [
     {
+      "name": "Jump Squad",
+      "slug": "jump-squad",
+      "artifact": "https://claude.ai/artifact/9rw1RQMLW7eNCNPmQFDssH",
+      "added": "2026-11-08",
+      "updated": "2026-12-14"
+    },
+    {
+      "name": "Pong Arcade",
+      "slug": "pong-arcade",
+      "artifact": "https://claude.ai/artifact/TNgtcVpngYxHC7fcCogswE",
+      "added": "2026-12-13",
+      "updated": "2026-12-14"
+    },
+    {
       "name": "Dungeon Party",
       "slug": "dungeon-party",
       "artifact": "https://claude.ai/artifact/DZY4FHUvpauZrBz6DYT3UJ",

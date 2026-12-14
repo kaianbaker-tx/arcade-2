@@ -1,0 +1,368 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Retro Football Games</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+/* Layout: a pixel stadium at night — light towers up top, scoreboard, striped turf, game slots, TV score bar pinned to the bottom */
+:root {
+  --night: #0b1626;
+  --sky-glow: #1d3350;
+  --turf: #2f8f3a;
+  --turf-dark: #26782f;
+  --chalk: #f4f7f2;
+  --gold: #ffcc33;
+  --red: #e8443a;
+  --board: #121212;
+  --steel: #4a5a6a;
+  --muted: #8fa0b0;
+  --tv: #0a2a6b;
+  --display: "Press Start 2P", "Courier New", monospace;
+  --body: "VT323", "Courier New", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse 60% 220px at 12% 0, var(--sky-glow), transparent 70%),
+    radial-gradient(ellipse 60% 220px at 88% 0, var(--sky-glow), transparent 70%),
+    var(--night);
+  color: var(--chalk);
+  font-family: var(--body);
+  font-size: 22px;
+}
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding-block: 16px 120px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Stadium light towers */
+.rig { display: flex; justify-content: space-between; align-items: flex-start; height: 86px; }
+.tower { display: flex; flex-direction: column; align-items: center; }
+.panel {
+  display: grid; grid-template-columns: repeat(4, 12px); gap: 4px;
+  background: var(--steel); padding: 5px; border: 3px solid #2a3440;
+}
+.panel i {
+  width: 12px; height: 12px; display: block; background: #fffbe6;
+  box-shadow: 0 0 10px 3px rgba(255, 245, 200, .75);
+  animation: power 1.4s steps(1) both;
+}
+.panel i:nth-child(n+5) { animation-delay: .25s; }
+.tower:last-child .panel i { animation-delay: .5s; }
+.tower:last-child .panel i:nth-child(n+5) { animation-delay: .75s; }
+@keyframes power { 0% { opacity: .35; box-shadow: none; } 30% { opacity: 1; } 45% { opacity: .35; } 60% { opacity: 1; } }
+.pole { width: 8px; height: 50px; background: var(--steel); }
+.beam {
+  position: fixed; top: 0; width: 46vw; height: 440px; pointer-events: none; z-index: 0;
+  background: linear-gradient(180deg, rgba(255, 245, 200, .10), transparent 85%);
+}
+.beam.l { left: 0; clip-path: polygon(8% 0, 22% 0, 100% 100%, 40% 100%); }
+.beam.r { right: 0; clip-path: polygon(78% 0, 92% 0, 60% 100%, 0 100%); }
+.wrap > * { position: relative; z-index: 1; }
+
+/* Scoreboard */
+.board {
+  background: var(--board);
+  border: 6px solid var(--gold);
+  box-shadow: 0 0 0 6px var(--board), 8px 8px 0 6px #000;
+  padding: 22px 16px 18px;
+  text-align: center;
+}
+.lights { display: flex; justify-content: center; gap: 10px; margin-bottom: 16px; }
+.lights i {
+  width: 12px; height: 12px; background: var(--gold); display: block;
+  animation: blink 1.2s steps(1) infinite;
+}
+.lights i:nth-child(even) { animation-delay: .6s; }
+@keyframes blink { 50% { opacity: .25; } }
+h1 {
+  font-family: var(--display);
+  font-size: clamp(18px, 5vw, 40px);
+  line-height: 1.4;
+  margin: 0;
+  color: var(--gold);
+  text-shadow: 4px 4px 0 var(--red);
+  text-wrap: balance;
+}
+.by {
+  font-family: var(--display);
+  font-size: clamp(10px, 2.4vw, 16px);
+  color: var(--chalk);
+  margin: 16px 0 0;
+  letter-spacing: 2px;
+}
+.score {
+  margin-top: 18px;
+  display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;
+  font-size: 26px; color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+.score b { color: var(--gold); font-weight: normal; }
+#sound {
+  margin-top: 16px;
+  font-family: var(--display); font-size: 10px; letter-spacing: 1px;
+  background: var(--red); color: var(--chalk);
+  border: 0; padding: 10px 14px; cursor: pointer;
+  box-shadow: 4px 4px 0 #000;
+}
+#sound[aria-pressed="true"] { background: var(--turf); }
+#sound:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+#sound:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* Field */
+.field {
+  background: repeating-linear-gradient(90deg, var(--turf) 0 60px, var(--turf-dark) 60px 120px);
+  border: 6px solid var(--chalk);
+  padding: 24px 16px;
+  box-shadow: 0 0 40px rgba(255, 245, 200, .15);
+}
+canvas { display: block; width: 100%; height: auto; max-width: 100%; image-rendering: pixelated; }
+.yard {
+  display: flex; justify-content: space-between;
+  font-family: var(--display); font-size: 10px; color: var(--chalk); opacity: .8;
+  margin-top: 8px;
+}
+
+.list { display: flex; flex-direction: column; gap: 16px; }
+h2 { font-family: var(--display); font-size: 14px; color: var(--gold); margin: 0; letter-spacing: 2px; }
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+.slot {
+  background: var(--board);
+  border: 4px dashed var(--steel);
+  padding: 18px; min-height: 150px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 12px; text-align: center;
+}
+.slot .ball { font-family: var(--display); font-size: 26px; color: var(--steel); }
+.slot p { margin: 0; color: var(--muted); }
+.slot .t { font-family: var(--display); font-size: 10px; color: var(--chalk); letter-spacing: 1px; }
+/* A loaded cartridge */
+a.slot.live {
+  border: 4px solid var(--gold);
+  box-shadow: 6px 6px 0 #000;
+  color: inherit; text-decoration: none;
+  transition: transform .12s steps(2);
+}
+a.slot.live:hover, a.slot.live:focus-visible { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #000; outline: none; border-color: var(--chalk); }
+.slot.live .t { font-size: 12px; color: var(--gold); }
+.slot.live p { color: var(--chalk); }
+.mini { width: 100%; max-width: 160px; height: auto; border: 3px solid #000; image-rendering: pixelated; }
+.play { font-family: var(--display); font-size: 10px; background: var(--gold); color: var(--board); padding: 7px 10px; }
+footer { text-align: center; color: var(--muted); }
+
+/* TV score bar */
+.tvbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  background: var(--tv);
+  border-top: 4px solid var(--gold);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  display: flex; align-items: stretch;
+  font-variant-numeric: tabular-nums;
+}
+.bug { display: flex; align-items: stretch; flex: none; }
+.bug > span {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  font-family: var(--display); font-size: 11px;
+}
+.bug .home { background: var(--red); }
+.bug .away { background: #1e5bd6; }
+.bug .clock { background: var(--board); color: var(--gold); }
+.bug b { font-weight: normal; font-size: 14px; }
+.ticker { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; }
+.ticker span {
+  white-space: nowrap; padding-left: 100%;
+  font-size: 22px; color: var(--chalk);
+  animation: scroll 22s linear infinite;
+}
+@keyframes scroll { to { transform: translateX(-100%); } }
+.flash { animation: flash .6s steps(2) 3; }
+@keyframes flash { 50% { background: var(--gold); color: var(--board); } }
+
+@media (max-width: 520px) {
+  .bug .clock { display: none; }
+  .bug > span { font-size: 9px; padding: 8px 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lights i, .panel i, .flash { animation: none; }
+  a.slot.live { transition: none; }
+  .ticker span { animation: none; padding-left: 12px; }
+}
+</style>
+
+<div class="beam l" aria-hidden="true"></div>
+<div class="beam r" aria-hidden="true"></div>
+
+<div class="wrap">
+  <div class="rig" aria-hidden="true">
+    <div class="tower"><div class="panel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pole"></div></div>
+    <div class="tower"><div class="panel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pole"></div></div>
+  </div>
+
+  <header class="board">
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>Retro Football Games</h1>
+    <p class="by">by Naiak Games</p>
+    <div class="score" aria-hidden="true"><span>HOME <b id="homeBig">00</b></span><span>QTR <b>1</b></span><span>AWAY <b>00</b></span></div>
+    <button id="sound" type="button" aria-pressed="false">SOUND: OFF</button>
+  </header>
+
+  <section class="field" aria-label="Kickoff animation">
+    <canvas id="kick" width="320" height="90"></canvas>
+    <div class="yard" aria-hidden="true"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div>
+  </section>
+
+  <section class="list">
+    <h2>GAMES</h2>
+    <div class="games">
+      <a class="slot live" href="../../games/pixel-gridiron/" target="_blank" rel="noopener">
+        <canvas class="mini" id="mini" width="64" height="36" aria-hidden="true"></canvas>
+        <div class="t">PIXEL GRIDIRON</div>
+        <p>8-bit football. 1 player or 2 players!</p>
+        <span class="play">PLAY ▶</span>
+      </a>
+      <a class="slot live" href="../../games/burnt-orange-bowl/" target="_blank" rel="noopener">
+        <canvas class="mini" id="mini2" width="64" height="36" aria-hidden="true"></canvas>
+        <div class="t">BURNT ORANGE BOWL</div>
+        <p>Longhorns vs Ohio State. You call every play!</p>
+        <span class="play">PLAY ▶</span>
+      </a>
+      <div class="slot"><div class="ball">?</div><div class="t">GAME 3</div><p>Coming soon</p></div>
+    </div>
+  </section>
+
+  <footer>Press start to play. New games kick off here.</footer>
+</div>
+
+<div class="tvbar" aria-hidden="true">
+  <div class="bug">
+    <span class="home" id="homeBug">HOME <b id="homeSmall">0</b></span>
+    <span class="away">AWAY <b>0</b></span>
+    <span class="clock">1ST 15:00</span>
+  </div>
+  <div class="ticker"><span>LIVE FROM THE PIXEL STADIUM &nbsp;•&nbsp; RETRO FOOTBALL GAMES by NAIAK GAMES &nbsp;•&nbsp; NEW GAMES COMING SOON &nbsp;•&nbsp; TURN THE SOUND ON FOR THE CROWD &nbsp;•&nbsp;</span></div>
+</div>
+
+<script>
+(function () {
+  const c = document.getElementById('kick');
+  const g = c.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const btn = document.getElementById('sound');
+  const homeBig = document.getElementById('homeBig');
+  const homeSmall = document.getElementById('homeSmall');
+  const homeBug = document.getElementById('homeBug');
+  let t = 0, home = 0, soundOn = false, ctx = null;
+
+  btn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    btn.setAttribute('aria-pressed', soundOn);
+    btn.textContent = soundOn ? 'SOUND: ON' : 'SOUND: OFF';
+    if (soundOn && !ctx) {
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; }
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
+
+  // Crowd cheer: filtered noise that swells and fades, plus a few "whoo" whistles
+  function cheer() {
+    if (!soundOn || !ctx) return;
+    const now = ctx.currentTime, len = 2.2;
+    const buf = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.6;
+    const vol = ctx.createGain();
+    vol.gain.setValueAtTime(0.0001, now);
+    vol.gain.exponentialRampToValueAtTime(0.5, now + 0.25);
+    vol.gain.exponentialRampToValueAtTime(0.0001, now + len);
+    src.connect(bp).connect(vol).connect(ctx.destination);
+    src.start(now);
+    for (let k = 0; k < 3; k++) {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      const s = now + 0.1 + k * 0.35, f = 1400 + Math.random() * 600;
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, s);
+      o.frequency.linearRampToValueAtTime(f * 1.4, s + 0.3);
+      og.gain.setValueAtTime(0.0001, s);
+      og.gain.exponentialRampToValueAtTime(0.06, s + 0.05);
+      og.gain.exponentialRampToValueAtTime(0.0001, s + 0.45);
+      o.connect(og).connect(ctx.destination);
+      o.start(s); o.stop(s + 0.5);
+    }
+  }
+
+  function scored() {
+    home = (home + 3) % 99;
+    homeBig.textContent = String(home).padStart(2, '0');
+    homeSmall.textContent = home;
+    homeBug.classList.remove('flash'); void homeBug.offsetWidth; homeBug.classList.add('flash');
+    cheer();
+  }
+
+  function px(x, y, w, h, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); }
+  function draw() {
+    g.clearRect(0, 0, 320, 90);
+    px(290, 20, 4, 60, '#ffcc33'); px(274, 20, 36, 4, '#ffcc33');
+    px(274, 4, 4, 20, '#ffcc33'); px(306, 4, 4, 20, '#ffcc33');
+    const f = t % 120;
+    const leg = f < 12 ? 6 : 0;
+    px(30, 50, 10, 10, '#f2c49b');
+    px(28, 60, 14, 14, '#e8443a');
+    px(30, 74, 4, 10, '#f4f7f2');
+    px(36 + leg, 74 - leg / 2, 4, 10, '#f4f7f2');
+    const p = Math.min((f - 10) / 90, 1);
+    if (p > 0) {
+      const bx = 44 + p * 248, by = 80 - Math.sin(p * Math.PI) * 70;
+      px(bx, by, 10, 6, '#7a4a22'); px(bx + 3, by + 2, 4, 2, '#f4f7f2');
+      if (p >= 1) { g.fillStyle = '#ffcc33'; g.font = '10px "Press Start 2P", monospace'; g.fillText('GOOD!', 230, 50); }
+    } else {
+      px(44, 80, 10, 6, '#7a4a22');
+    }
+  }
+  function loop() {
+    t++;
+    if (t % 120 === 100) scored();
+    draw();
+    requestAnimationFrame(loop);
+  }
+  if (reduce) { t = 115; draw(); } else { loop(); }
+
+  // Tiny Pixel Gridiron cover
+  const m = document.getElementById('mini').getContext('2d');
+  function mp(x, y, w, h, col) { m.fillStyle = col; m.fillRect(x, y, w, h); }
+  for (let i = 0; i < 8; i++) mp(i * 8, 0, 8, 36, i % 2 ? '#3f8d3c' : '#47993f');
+  mp(0, 0, 6, 36, '#1d3d78'); mp(58, 0, 6, 36, '#d55a14');
+  mp(0, 4, 64, 1, '#f3f1e6'); mp(0, 31, 64, 1, '#f3f1e6');
+  mp(28, 4, 1, 27, '#5aa9ff'); mp(40, 4, 1, 27, '#ffd84a');
+  function guy(x, y, helmet, jersey, trim) { mp(x + 1, y, 3, 2, helmet); mp(x, y + 2, 5, 2, jersey); mp(x, y + 3, 5, 1, trim); mp(x + 1, y + 4, 1, 2, '#14161f'); mp(x + 3, y + 4, 1, 2, '#14161f'); }
+  guy(18, 15, '#14234a', '#1d3d78', '#78d23c'); guy(25, 9, '#14234a', '#1d3d78', '#78d23c'); guy(25, 21, '#14234a', '#1d3d78', '#78d23c');
+  guy(31, 12, '#1f3f9a', '#f36d1c', '#ffffff'); guy(31, 19, '#1f3f9a', '#f36d1c', '#ffffff'); guy(44, 15, '#1f3f9a', '#f36d1c', '#ffffff');
+  mp(23, 16, 2, 1, '#8b4a1e');
+
+  // Tiny Burnt Orange Bowl cover
+  const n = document.getElementById('mini2').getContext('2d');
+  function np(x, y, w, h, col) { n.fillStyle = col; n.fillRect(x, y, w, h); }
+  for (let i = 0; i < 8; i++) np(i * 8, 0, 8, 36, i % 2 ? '#2f7d32' : '#2a7330');
+  np(0, 0, 6, 36, '#bf5700'); np(58, 0, 6, 36, '#a50d26');
+  np(0, 4, 64, 1, '#f4f1ee'); np(0, 31, 64, 1, '#f4f1ee');
+  np(30, 4, 1, 27, '#3d7bff'); np(42, 4, 1, 27, '#ffd400');
+  function man(x, y, helmet, jersey, pants) { np(x + 1, y, 3, 2, helmet); np(x, y + 2, 5, 2, jersey); np(x + 1, y + 4, 3, 1, pants); np(x + 1, y + 5, 1, 1, '#111'); np(x + 3, y + 5, 1, 1, '#111'); }
+  man(18, 15, '#f4f1ee', '#bf5700', '#f4f1ee'); man(26, 9, '#f4f1ee', '#bf5700', '#f4f1ee'); man(26, 21, '#f4f1ee', '#bf5700', '#f4f1ee');
+  man(33, 12, '#b4bac0', '#c8102e', '#b4bac0'); man(33, 19, '#b4bac0', '#c8102e', '#b4bac0'); man(46, 15, '#b4bac0', '#c8102e', '#b4bac0');
+  np(24, 16, 2, 1, '#7a3f12');
+})();
+</script>
+
+</body></html>

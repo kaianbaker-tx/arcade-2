@@ -1,0 +1,279 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Japanese Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* Layout: a cute-goods shop in Tokyo. Striped awning and sliding doors that open with a chime, then shelves where each game sits in a toy box with a price tag. Single bright look by choice. */
+:root {
+  --milk: #fff2f6;
+  --ink: #5b2a4a;
+  --soft: #8d6680;
+  --sakura: #ff9ec4;
+  --berry: #ff5c93;
+  --mint: #9fe3d0;
+  --butter: #ffe48a;
+  --sky: #b5dcff;
+  --wood: #f6cfa6;
+  --white: #ffffff;
+  --display: "Mochiy Pop One", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", sans-serif;
+  --body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: #ffc8de;
+  color: var(--ink); font-family: var(--body);
+  padding-inline: 16px; padding-block: 0 48px; overflow-x: hidden;
+}
+.wrap { max-width: 900px; margin: 0 auto; display: grid; gap: 28px; position: relative; }
+
+/* falling petals */
+.petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.petals i { position: absolute; top: -20px; width: 12px; height: 9px; border-radius: 12px 0 12px 0; background: var(--sakura); opacity: .8; animation: petal linear infinite; }
+@keyframes petal { from { transform: translate(0, -20px) rotate(0); } to { transform: translate(-80px, 105vh) rotate(540deg); } }
+
+/* ---------- storefront ---------- */
+.front { display: grid; margin-inline: -16px; }
+.awning {
+  height: 64px; position: relative;
+  background: repeating-linear-gradient(90deg, var(--berry) 0 44px, var(--white) 44px 88px);
+}
+.awning::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -22px; height: 22px;
+  background:
+    radial-gradient(circle at 22px 0, var(--berry) 21px, transparent 22px) 0 0 / 88px 22px,
+    radial-gradient(circle at 66px 0, var(--white) 21px, transparent 22px) 0 0 / 88px 22px;
+}
+.facade { background: var(--mint); padding: 40px 16px 0; display: grid; justify-items: center; gap: 18px; border-bottom: 10px solid var(--wood); }
+.sign {
+  background: var(--white); border: 4px solid var(--ink); border-radius: 28px; padding: 14px 26px 16px;
+  text-align: center; display: grid; gap: 4px; box-shadow: 0 6px 0 var(--ink); max-width: 100%;
+}
+.sign .jp { font-family: var(--display); color: var(--berry); font-size: clamp(.9rem, 3.6vw, 1.2rem); letter-spacing: .12em; }
+.sign h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 8.5vw, 3.8rem); line-height: 1.05; text-wrap: balance; }
+.sign .by { font-family: var(--display); color: var(--soft); font-size: clamp(.95rem, 3.4vw, 1.2rem); }
+
+.doorway {
+  width: min(420px, 100%); aspect-ratio: 420 / 230; position: relative; overflow: hidden;
+  border: 8px solid var(--white); border-bottom: 0; border-radius: 16px 16px 0 0;
+  background: linear-gradient(180deg, #ffe8f1, #ffd6e7);
+  cursor: pointer; display: block; padding: 0; font: inherit; color: inherit;
+}
+.doorway:focus-visible { outline: 4px dashed var(--berry); outline-offset: 4px; }
+.inside { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; gap: 0; }
+.inside b { font-family: var(--display); font-weight: 400; font-size: clamp(1.4rem, 6vw, 2.2rem); color: var(--berry); display: block; }
+.inside span { font-weight: 800; color: var(--ink); display: block; }
+.noren { position: absolute; top: 0; left: 6%; right: 6%; height: 34%; display: flex; gap: 4px; z-index: 1; }
+.noren i { flex: 1; background: var(--sky); border-radius: 0 0 8px 8px; transform-origin: top; animation: flutter 2.6s ease-in-out infinite alternate; display: grid; place-items: center; font-style: normal; font-family: var(--display); color: var(--ink); font-size: clamp(.8rem, 3vw, 1.1rem); }
+.noren i:nth-child(2n) { animation-delay: -1.3s; background: var(--butter); }
+@keyframes flutter { from { transform: skewX(-4deg); } to { transform: skewX(4deg); } }
+.door {
+  position: absolute; top: 0; bottom: 0; width: 50%; z-index: 2;
+  background: linear-gradient(115deg, rgba(255,255,255,.75) 0 18%, rgba(181,220,255,.55) 18% 30%, rgba(255,255,255,.65) 30%);
+  border: 5px solid var(--white); transition: transform .9s cubic-bezier(.6,.05,.3,1);
+}
+.door.l { left: 0; } .door.r { right: 0; }
+.door::after { content: ""; position: absolute; top: 45%; width: 6px; height: 34px; border-radius: 4px; background: var(--ink); opacity: .5; }
+.door.l::after { right: 8px; } .door.r::after { left: 8px; }
+.open .door.l { transform: translateX(-92%); }
+.open .door.r { transform: translateX(92%); }
+.hint { font-weight: 800; color: var(--ink); font-size: .9rem; margin: -6px 0 14px; }
+
+/* ---------- aisles ---------- */
+.aisle { display: grid; gap: 14px; }
+.aisle-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.aisle-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.4rem; }
+.aisle-head .tagjp { background: var(--berry); color: var(--white); font-family: var(--display); padding: 3px 12px; border-radius: 999px; font-size: .85rem; }
+.aisle-head::after { content: ""; flex: 1; min-width: 40px; border-top: 3px dotted var(--sakura); }
+
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 26px 18px; padding: 16px 14px 0; background: var(--white); border-radius: 22px; border: 3px solid var(--ink); }
+.slot { display: grid; gap: 0; align-content: end; position: relative; }
+.slot::after { content: ""; height: 14px; margin-inline: -14px; background: var(--wood); border-top: 3px solid var(--ink); }
+.box {
+  display: grid; gap: 8px; padding: 10px; margin-bottom: 0; border-radius: 16px 16px 6px 6px;
+  border: 3px solid var(--ink); background: var(--sakura); color: var(--ink); text-decoration: none; position: relative;
+  transition: transform .2s;
+}
+.box.alt { background: var(--sky); }
+a.box:hover { transform: translateY(-6px) rotate(-1.5deg); }
+a.box:focus-visible { outline: 4px dashed var(--berry); outline-offset: 4px; }
+.box .name { font-family: var(--display); text-align: center; font-size: .95rem; line-height: 1.2; text-wrap: balance; }
+.window {
+  aspect-ratio: 4 / 3; max-width: 100%; border-radius: 12px; overflow: hidden; position: relative;
+  border: 3px solid var(--ink); background: linear-gradient(180deg, #bfe6ff, #ffe3ee 65%, #b8e8c9 66%);
+}
+.window svg { width: 100%; height: 100%; display: block; }
+.window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, rgba(255,255,255,.5) 0 12%, transparent 12% 20%, rgba(255,255,255,.25) 20% 24%, transparent 24%); pointer-events: none; }
+.price {
+  position: absolute; right: -10px; bottom: 24px; z-index: 2; background: var(--butter); border: 3px solid var(--ink);
+  padding: 4px 10px 4px 16px; border-radius: 4px 10px 10px 4px; font-weight: 800; font-size: .85rem; transform: rotate(-6deg);
+  font-variant-numeric: tabular-nums;
+}
+.price::before { content: ""; position: absolute; left: 5px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--ink); }
+.new {
+  position: absolute; left: -12px; top: -14px; z-index: 2; width: 52px; height: 52px; display: grid; place-items: center;
+  background: var(--butter); color: var(--berry); font-family: var(--display); font-size: .8rem;
+  clip-path: polygon(50% 0, 61% 18%, 82% 10%, 80% 32%, 100% 40%, 85% 56%, 96% 76%, 74% 79%, 70% 100%, 52% 88%, 33% 100%, 27% 79%, 5% 78%, 15% 58%, 0 41%, 20% 31%, 17% 10%, 38% 18%);
+  animation: wiggle 1.6s ease-in-out infinite;
+}
+@keyframes wiggle { 0%, 100% { transform: rotate(-10deg) scale(1); } 50% { transform: rotate(8deg) scale(1.08); } }
+.box.empty { background: repeating-linear-gradient(45deg, #fbe7ef 0 10px, var(--white) 10px 20px); border-style: dashed; color: var(--soft); }
+.box.empty .window { background: var(--white); display: grid; place-items: center; text-align: center; border-style: dashed; }
+.box.empty .window::after { display: none; }
+.box.empty .window b { font-family: var(--display); font-weight: 400; color: var(--sakura); font-size: 1.1rem; display: block; }
+.box.empty .window span { font-size: .8rem; font-weight: 800; display: block; }
+
+.bye { text-align: center; display: grid; gap: 4px; }
+.bye b { font-family: var(--display); font-weight: 400; font-size: 1.2rem; color: var(--berry); }
+.bye span { color: var(--soft); font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .petals { display: none; } }
+</style>
+
+<div class="petals" aria-hidden="true">
+  <i style="left:8%;animation-duration:9s;animation-delay:-2s"></i>
+  <i style="left:22%;animation-duration:12s;animation-delay:-7s"></i>
+  <i style="left:41%;animation-duration:10s;animation-delay:-4s"></i>
+  <i style="left:58%;animation-duration:13s;animation-delay:-1s"></i>
+  <i style="left:74%;animation-duration:11s;animation-delay:-9s"></i>
+  <i style="left:90%;animation-duration:9.5s;animation-delay:-5s"></i>
+</div>
+
+<div class="wrap">
+  <header class="front">
+    <div class="awning" aria-hidden="true"></div>
+    <div class="facade">
+      <div class="sign">
+        <div class="jp" lang="ja">ジャパニーズ・アーケード</div>
+        <h1>Japanese Arcade</h1>
+        <div class="by">by Naiak Games</div>
+      </div>
+      <button class="doorway" id="doorway" type="button" aria-label="Open or close the shop doors">
+        <div class="noren" aria-hidden="true"><i lang="ja">か</i><i lang="ja">わ</i><i lang="ja">い</i><i lang="ja">い</i></div>
+        <div class="inside">
+          <div><b lang="ja">いらっしゃいませ！</b><span>Welcome in! Games are on the shelves.</span></div>
+        </div>
+        <div class="door l" aria-hidden="true"></div>
+        <div class="door r" aria-hidden="true"></div>
+      </button>
+    </div>
+  </header>
+  <p class="hint" style="text-align:center">Tap the doors to ring the shop bell.</p>
+
+  <section class="aisle" aria-labelledby="games-h">
+    <div class="aisle-head"><h2 id="games-h">Game Aisle</h2><span class="tagjp" lang="ja">新商品</span></div>
+    <div class="shelf" id="games">
+      <div class="slot">
+        <a class="box" href="../../games/cinema-roll-bake-dode/" target="_blank" rel="noopener">
+          <span class="new">NEW!</span>
+          <div class="name">Cinema Roll Bake Dode</div>
+          <div class="window">
+            <svg viewBox="0 0 160 120" aria-hidden="true">
+              <polygon points="60,90 92,52 104,52 136,90" fill="#a6b8e0"/>
+              <polygon points="92,52 104,52 110,60 98,58 88,60" fill="#fff"/>
+              <g transform="translate(45 55)" stroke="#5b3a4f" stroke-width="2">
+                <ellipse cx="-4" cy="-26" rx="5" ry="13" fill="#fff" transform="rotate(-20 -4 -26)"/>
+                <ellipse cx="6" cy="-26" rx="5" ry="13" fill="#fff" transform="rotate(15 6 -26)"/>
+                <ellipse cx="-14" cy="-2" rx="11" ry="6" fill="#fff" transform="rotate(-25 -14 -2)"/>
+                <ellipse cx="0" cy="2" rx="18" ry="15" fill="#fff"/>
+                <path d="M-16 -6 Q0 -14 16 -6 L16 -3 Q0 -10 -16 -3Z" fill="#ff6f91" stroke="none"/>
+                <circle cx="4" cy="1" r="2" fill="#5b3a4f" stroke="none"/>
+                <circle cx="12" cy="1" r="2" fill="#5b3a4f" stroke="none"/>
+                <polygon points="7,5 10,5 8.5,7" fill="#ff8fb3" stroke="none"/>
+              </g>
+              <g transform="translate(120 35)" stroke="#5b3a4f" stroke-width="2">
+                <path d="M-11 0 L11 0 L8 13 L-8 13Z" fill="#7fd3c2"/>
+                <ellipse cx="0" cy="-3" rx="13" ry="6" fill="#ffa8c5"/>
+                <ellipse cx="0" cy="-9" rx="8" ry="5" fill="#ffa8c5"/>
+                <circle cx="0" cy="-15" r="3" fill="#ff4d6d"/>
+              </g>
+              <g transform="translate(108 80)" stroke="#5b3a4f" stroke-width="2">
+                <circle r="12" fill="#e0a265"/>
+                <path d="M0 0 a2 2 0 0 1 4 0 a4 4 0 0 1 -8 0 a6 6 0 0 1 12 0 a8 8 0 0 1 -16 0" fill="none" stroke="#a2622f"/>
+              </g>
+            </svg>
+          </div>
+          <span class="price">¥0 · Play</span>
+        </a>
+      </div>
+      <div class="slot">
+        <a class="box alt" href="../../games/chiquita-s-sword-squad/" target="_blank" rel="noopener">
+          <span class="new">NEW!</span>
+          <div class="name">Chiquita's Sword Squad</div>
+          <div class="window" style="background:linear-gradient(180deg,#1b1530,#2e2150)">
+            <svg viewBox="0 0 160 120" aria-hidden="true">
+              <circle cx="135" cy="20" r="10" fill="#fff3e0"/>
+              <g fill="#e8423b" opacity=".45"><rect x="8" y="14" width="40" height="4"/><rect x="14" y="14" width="4" height="50"/><rect x="38" y="14" width="4" height="50"/></g>
+              <g transform="translate(60 70)">
+                <circle cx="-9" cy="-20" r="7" fill="#fdf8fb"/><circle cx="9" cy="-20" r="7" fill="#fdf8fb"/>
+                <circle cx="-9" cy="-20" r="4" fill="#ff9ec4"/><circle cx="9" cy="-20" r="4" fill="#ff9ec4"/>
+                <ellipse cx="0" cy="6" rx="13" ry="11" fill="#fdf8fb"/>
+                <circle cx="0" cy="-8" r="12" fill="#fdf8fb"/>
+                <rect x="-11" y="-16" width="22" height="4" fill="#e8423b"/>
+                <rect x="-12" y="4" width="24" height="4" fill="#e8423b"/>
+                <circle cx="-3" cy="-7" r="2" fill="#2a1f47"/><circle cx="5" cy="-7" r="2" fill="#2a1f47"/>
+              </g>
+              <g transform="translate(74 66) rotate(-35)">
+                <rect x="0" y="-2" width="12" height="4" fill="#3a1d2e"/>
+                <path d="M12 -2 L30 -2 L44 -16 L42 -8 L36 -4 L42 0 L36 4 L42 8 L44 16 L30 2 L12 2Z" fill="#ff8fbf" stroke="#2a1f47" stroke-width="1.2"/>
+              </g>
+              <g transform="translate(125 78)">
+                <circle cx="-7" cy="-16" r="5.5" fill="#1d1824"/><circle cx="7" cy="-16" r="5.5" fill="#1d1824"/>
+                <circle cx="0" cy="-6" r="10" fill="#1d1824"/><ellipse cx="0" cy="6" rx="10" ry="9" fill="#1d1824"/>
+                <path d="M-5 -8 L-1 -7 L-2 -4Z M5 -8 L1 -7 L2 -4Z" fill="#ff3355"/>
+              </g>
+              <g fill="#ffb3d1"><ellipse cx="30" cy="90" rx="3" ry="1.6"/><ellipse cx="100" cy="30" rx="3" ry="1.6"/><ellipse cx="145" cy="55" rx="3" ry="1.6"/></g>
+            </svg>
+          </div>
+          <span class="price">¥0 · Play</span>
+        </a>
+      </div>
+      <div class="slot">
+        <div class="box empty">
+          <div class="name">Coming soon</div>
+          <div class="window"><div><b lang="ja">入荷待ち</b><span>Restocking soon</span></div></div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="box empty">
+          <div class="name">Coming soon</div>
+          <div class="window"><div><b lang="ja">入荷待ち</b><span>Restocking soon</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bye">
+    <b lang="ja">ありがとうございました！</b>
+    <span>Thanks for shopping. Ask Claude to add a game and it goes on the shelf.</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // doors slide open shortly after the page loads
+  const doorway = document.getElementById('doorway');
+  let audio;
+  function chime() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      [988, 784].forEach((f, i) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        const t = audio.currentTime + i * 0.35;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1);
+      });
+    } catch (e) {}
+  }
+  setTimeout(() => doorway.classList.add('open'), 500);
+  doorway.addEventListener('click', () => { doorway.classList.toggle('open'); chime(); });
+
+})();
+</script>
+
+
+</body></html>
