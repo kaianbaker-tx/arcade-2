@@ -719,6 +719,11 @@
       "artifact": "https://claude.ai/artifact/PZuwfzP4z6p6FG8wkw4bjZ",
       "name": "Bit's AI Safety School",
       "why": "not a game (Kaian wants it kept separate from the arcades)"
+    },
+    {
+      "artifact": "https://claude.ai/artifact/G5b4eWG1oxXs7XFLyA7Ytw",
+      "name": "Fan Art Studio",
+      "why": "not a game (a drawing app); its AI Artist only works inside Claude"
     }
   ]
 }
